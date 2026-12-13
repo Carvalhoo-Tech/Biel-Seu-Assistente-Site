@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+rascunhos/
+
+# originais das imagens (ChatGPT/Gemini) e referências: ficam fora; o site usa só assets/ia/
+assets/ia-original/
+/*.png
+/*.jpg
+/*.jpeg

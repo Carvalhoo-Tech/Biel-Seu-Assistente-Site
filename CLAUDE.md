@@ -1,0 +1,251 @@
+> IMPORTANTE: neste projeto, SEMPRE use a skill `site-vitrine-animada`
+> (~/.claude/skills/site-vitrine-animada/). Comece pelo SKILL.md: a seção 0
+> diz qual arquivo ler pra cada tarefa (componentes.md tem código testado:
+> copie e adapte). O site é interativo e cinematográfico. Nunca um site comum.
+
+# Projeto: Biel, seu assistente (site da própria empresa; antes "Carvalho Tech")
+
+> **NOME DA EMPRESA (12/12/2026, decisão do Gabriel): "Biel, seu assistente"** (simpático/próximo). No topo:
+> cabeça do robô + "**biel** seu assistente" (≤340px só "biel"); selo "Biel · sites e assistente de WhatsApp";
+> rodapé "Biel, seu assistente · sites e atendimento no WhatsApp"; aba "Biel, seu assistente · …". `MARCA.empresa`.
+> REPROVADOS: Carvalho Tech ("não quero que chame Carvalho Tech"), Biel Robô ("estranho"), Amigo Biel / Biel Amigo,
+> Deixa com o Biel ("deixa o quê?"), só "Biel", Oi Biel / Chama o Biel / Fala Biel, Biel Tech, Assistente Tech
+> (genérico, INPI nega, perde o Biel). Pendente: domínio (ex.: bielseuassistente.com.br), @ no Instagram e INPI.
+> Pastas e documentos de fora (PLANO-COMERCIAL etc.) ainda dizem Carvalho Tech: trocar só se o Gabriel pedir.
+> Mudou o visual do topo/abertura → refazer os prints `mini-site-*.webp` (pacotes) com `print-site.js`.
+
+Contexto do negócio: `../PLANO-COMERCIAL.md` (frase, diferenciais, pacotes, estrutura da página)
+e `../MODELO-SISTEMAS.md` (o que é o sistema, preços de referência).
+
+## Marca (decidido em 12/12/2026)
+- **Empresa:** Carvalho Tech (um "o" só). Escrito no logo em minúsculas: "carvalho **tech**"
+  ("tech" mais leve).
+- **Sistema (painel + assistente):** **Biel** (12/12, apelido de Gabriel), apresentado como ASSISTENTE:
+  "Conheça o Biel, seu assistente do dia a dia". O mascote robô É o Biel (guia: "Oi, eu sou o Biel 👋").
+  No site falar "assistente", não "robô". Na demo o assistente se apresenta como
+  "Oi! Sou o Biel 🤖, assistente virtual do Studio da Ju 💅…" (12/12, pedido do Gabriel: o nome Biel e o emoji na
+  mensagem); topo da conversa "Biel · assistente · online" (no celular "Biel · online", senão quebrava em 3 linhas).
+  **Nome no robô:** "• Biel" (ponto azul do logo + nome) gravado no peito das 3 poses (`nome-peito.py`, a partir de
+  `assets/ia-original/robo-*-sem-nome.webp`; na pose pensando fica na barriga, os braços cobrem o peito).
+  **Logo do Biel nos painéis:** a cabeça do robô no lugar do C (barra "Biel" do notebook/celular da vitrine e da demo).
+  REPROVADOS: "Biel" ("não gostei") e "Assistente Gabriel" (confunde com o Gabriel da reunião).
+- **Frase da abertura (12/12, 2ª versão):** "Responder, marcar, lembrar:" + "deixa comigo." em azul
+  Final do site: "O cliente chama a qualquer hora." + "Deixa comigo."
+  REPROVADO: "Você só atende." (parece que a pessoa tem que atender o telefone) e
+  "Eu monto o atendimento… Você só atende." (contradição).
+- **NADA de verde nem de árvore** (nem o verde do WhatsApp nos botões).
+- **Logo do site = o robô (12/12, pedido do Gabriel):** no topo, a cabeça do Biel (`assets/ia/robo-logo.webp`,
+  recorte do `robo-oi`, feito por `recorte-cabeca.py`: a borda de baixo segue a curva da cabeça; corte reto
+  deixava a cabeça "cortada" ou com pescoço) + "carvalho **tech**"; favicon `assets/ia/favicon.png` (mesma cabeça). Hover: inclina e a
+  antena brilha. **Loader também é o robô** (12/12): a cabeça chega voando da direita, pousa com "digitando…" (3
+  pontinhos) e a antena pisca; ao sair, a cabeça voa até o lugar do logo no topo. O C do "Sinal" só fica dentro do
+  painel (barra "Biel").
+- **Logo "Sinal" (antes):** C aberto (traço grosso, pontas redondas) com um ponto coral entrando pela
+  abertura = a mensagem do cliente chegando. SVG em `rascunhos/proposta-marca.html` (direção 1).
+  Biel pode usar o mesmo C com o ponto virando ✓ (a confirmar).
+
+### Paleta: tema claro e escuro (variáveis CSS; mesmo nome, valor muda pelo `data-tema`)
+| Variável | Pra quê | Escuro | Claro |
+|---|---|---|---|
+| `--fundo` | fundo da página | `#0F1A2E` tinta | `#F3EFE7` papel |
+| `--superficie` | cards, balões, painel | `#1C2A47` | `#FFFFFF` |
+| `--borda` | linhas e contornos | `#2A3A5C` | `#E2DCD0` |
+| `--texto` | texto principal | `#F3EFE7` | `#0F1A2E` |
+| `--suave` | texto secundário | `#AAB3C5` | `#4A5468` |
+| `--acao` / `--ponto` | botões, ponto do logo | `#6FA8FF` azul-céu | `#1F4FE0` azul firme |
+| `--sobre-acao` | texto do botão | `#0F1A2E` (7,2:1) | `#FFFFFF` (6,5:1) |
+| `--destaque` | azul usado como TEXTO (assinatura, rótulos) | `#8AB8FF` | `#1F4FE0` |
+| `--apoio` | ✓, chips, relógio 22:14 | `#A9B6FF` névoa | `#4C5FD6` índigo |
+- Paleta **monocromática** (marinho + creme + tons de azul): calma e organizada, a promessa do Biel.
+- Cor de cada universo da vitrine (só no slide, a interface continua azul-céu): marca horário =
+  azul-céu, pede orçamento = lilás `#A9B6FF`/`#4C5FD6`, cobra todo mês = azul-gelo `#7DD3FC`/`#0B6FAE`
+  (escuro/claro). Valores em `js/dados.js` → `MOLDES[].cores`.
+- Tema: segue o modo do aparelho (escuro se não souber); botão sol/lua no topo troca e salva.
+
+### Tipografia (1 fonte desde 12/12)
+- **Bricolage Grotesque** (títulos 800, texto 400/600).
+- **Destaques dos títulos** ("deixa comigo.", "E aí?", "faz falta hoje."…) na MESMA Bricolage 800, só que em
+  `--destaque` (azul). REPROVADO (12/12): Instrument Serif itálico ("esse tipo de letra não gostei"); a fonte saiu
+  do carregamento. Hoje o site usa 1 fonte só.
+
+## Decisões já tomadas
+- Logo "Sinal" escolhido entre 3 (Sinal, Balão, Fio).
+- REPROVADOS (12/12): coral `#FF5B3A` ("botão vermelho") e amarelo-ouro ("azul com amarelo não
+  combina"). Fundo marinho + creme mantido. Botão **azul-céu** usado na v1 por recomendação minha,
+  enquanto o Gabriel não escolhe entre azul-céu, lilás, azul-gelo e azul elétrico
+  (`rascunhos/cores-botao.html`).
+- Botão do WhatsApp com o ícone do WhatsApp na cor do texto do botão (nada de verde).
+- Atende **qualquer cidade**: nada de "Sorocaba e região" no site.
+
+- **v1 (12/12/2026), "só pra ter a ideia"; caprichar depois.** Estrutura (PLANO-COMERCIAL 7):
+  1. Abertura: frase entrando palavra por palavra + C gigante do logo se desenhando ao fundo +
+     celular com conversa do robô em loop (só com a abertura na tela).
+  2. O problema (`js/antes-depois.js`, 12/12): "22:14" + "O cliente chama às 22h. / *E aí?*" e ANTES E DEPOIS em
+     **2 cards lado a lado** (no celular, empilhados): "Antes · Ninguém responde" (relógio do card corre 22:14 → 22:31 →
+     22:47, cliente desiste, card esmaece) e "Depois · Com o Biel" ("digitando…", responde na hora, marca às 22:15).
+     Cada card toca sozinho quando aparece. O "digitando…" fica por cima do lugar da resposta (fora do fluxo): se a
+     altura mudar durante a rolagem, os links do menu param no lugar errado. REPROVADO: o celular com divisória
+     arrastável ("não precisa ser celular, pode ser 2 cards").
+  3. Vitrine (`#pra-quem`, tela cheia): 3 universos = 3 moldes; troca em ONDA (12/12, no lugar do círculo): a cor entra
+     pelo lado do gesto com a borda curva que achata no fim, crista clara (`.vt-crista`, cor `de`) na frente e o fundo do
+     universo (`.vt-cobre`) 0,13 s atrás; A/B no celular 4x lento: onda 55,2 fps × círculo 55,6 (empate). Cena
+     girando, pergunta letra por letra (palavra nunca quebra), palavra gigante vazada; cada cena
+     (agenda / funil / contratos) tem uma animação em loop. Swipe, setas, ← →, autoplay 7 s.
+  4. Teste o Biel (`#como`): demo interativa com mascote (ver abaixo). Substituiu as 5 etapas.
+  5. Pacotes · 6. Quatro passos · 7. Dúvidas · 8. Final.
+- **Quatro passos (12/12):** uma linha só presa à rolagem (scrub): enche descendo, **esvazia subindo**, e cada
+  número acende quando a linha passa (o número fica parado na linha; o texto sobe). Pedido do Gabriel.
+- **Passagens (12/12, só computador):** o conteúdo da seção que sai sobe, encolhe .96 e esmaece até .55 enquanto a
+  próxima chega (skill componentes 19). Títulos `.sec-tit` sobem palavra por palavra de trás de uma máscara
+  (no celular sobem inteiros: palavra por palavra custava ~1,5 fps no celular lento).
+- **Final (12/12, `js/final.js`): relógio de 24 h** com o mascote no meio: "O cliente chama a qualquer hora." /
+  "Escolhe uma. *Eu respondo.*". A pessoa arrasta o ponteiro (ou setas do teclado), chega a mensagem de um cliente
+  daquela faixa do dia (madrugada, almoço, noite…) e o robô responde ("respondido em 3 s · ninguém precisou acordar").
+  Sozinho, o ponteiro gira sem parar (12/12, pedido do Gabriel; volta de 24 h em 30 s: "a linha pode passar mais rápido"; mais rápido a faixa do almoço não dá tempo de ler), trocando a conversa a cada
+  faixa do dia; parado fora da tela; arrastou → espera 4 s e volta a girar.
+  **A seção acompanha a hora (12/12, pedido do Gabriel):** de noite (~21h–5h) o fundo escurece com estrelas e o texto
+  troca pras cores escuras (`.anoiteceu`); amanhecer (~6h40) e entardecer (~19h20) ganham luz lilás embaixo; de dia,
+  fundo normal. Só opacidade de 2 camadas (`.fi-noite`, `.fi-sol`, criadas no `final.js`). Céu do relógio: estrelas de noite, luz de dia. Conversas de exemplo.
+  REPROVADO: linhas que entortam com o mouse (era cópia do rodapé da feltecsolutions.com.br; "não era pra ter copiado,
+  invente outra coisa") e o mascote arrastável.
+- **Robô em todo lugar (12/12), um por vez:**
+  - **Chegada do Biel (12/12), em toda seção com robô:** ele chega voando do lado direito num arco baixo e pousa;
+    quando a seção sai da faixa do meio da tela (descendo OU subindo) ele sai voando, e volta quando ela reaparece.
+    Na abertura, na 1ª chegada, balão "Olá! Sou o Biel, seu assistente 👋" (`MARCA.ola`). Código: `voar`,
+    `sairVoando`, `seguirRobo` no `main.js` (observa a SEÇÃO, não o robô: depois de sair voando o robô está fora da
+    tela e nunca "voltaria"). Arco baixo (y −60) pra não passar atrás do menu fixo.
+  - **Guia** (`js/guia.js`): robozinho que aparece PARADO no vão livre acima de cada seção (de preferência na margem
+    de cima dela; medido pela posição final, sem as animações), chega voando, fala por 6 s e fica; ao trocar de
+    seção sai voando. REPROVADO: deslizar seguindo a rolagem e ficar por cima de texto. Toque repete. Some onde já
+    tem robô grande (abertura, demo, dúvidas, final) e no 22:14 (a fala "Oi, eu sou o Biel…" foi tirada: ele já se
+    apresenta na abertura).
+  - **Demo:** o robô fica NO MEIO, sentado em cima do notebook (ou entre os dois celulares no modo "Celular"). A
+    resposta sai do celular do cliente, entra no robô (ele "pensa", visor acende, anel) e ele manda pro painel.
+    Desde a 1ª mensagem cada resposta do cliente voa do celular pro visor (pílula com o texto) e a resposta do robô sai
+    do visor e cai no celular (pílula "…"), pedido do Gabriel em 12/12.
+  - **Dúvidas** (`js/duvidas.js`): robô pensativo com "?"; no computador, clicar na pergunta faz ele "programar"
+    a resposta numa telinha de código AO LADO dele ("biel · respostas", cor do visor #01152D): digita
+    `› biel.responder("pergunta")`, depois a resposta, depois `// pronto ✓`. Parado: "esperando sua pergunta".
+    REPROVADO: resposta no visor (tampava a cara). No celular a resposta abre embaixo e ele só reage.
+- REPROVADO (12/12): "o site inteiro é o robô" (cabeça = abertura, peito = painel…), protótipo feito e apagado.
+  "Não gostei, deixe o nosso mesmo."
+- Conferido em 12/12 (depois da demo): auditoria-menu sem ✘ (1280×576, 1440×900, 375×812, 375×667),
+  varredura sem tela vazia, celular 4x lento a 59,8 fps (pior quadro 33 ms), 514 KB, zero 404.
+  A auditoria do menu não mede `.demo-lado` (display: contents): medir a demo com o fim de `.demo-acoes`. A auditoria-contraste acusa
+  botões em pílula por engano (mede o fundo em volta do botão); na conta real passam.
+- **Telas da vitrine = telas do painel** (12/12): topo com logo + "Biel" à esquerda e o nome
+  da tela à direita (Agenda da semana / Contatos / Contratos); descrições falam "no seu painel".
+- **Sem preço no site** (12/12): nem do pacote Site ("pagamento único · sob consulta").
+- **Cards sem giro 3D na entrada** (12/12): rotationX deixava a letra tremida e o transform
+  preso bloqueava o hover. Entrada só y/opacity com `clearProps`.
+- **Texto honesto sobre o que o sistema sabe** (12/12): ele não lê o banco do cliente; só sabe
+  o que alguém marcou no painel ou o que o Pix gerado por ele (Mercado Pago) avisou. Nada de
+  frase que pareça mágica (ex.: slide do aluguel; no funil, Proposta/Fechou quem move é a pessoa).
+- Portfólio (Felipe, Vitoria, Ana) fora da v1 até ter autorização. Cidade fora do "Quem sou".
+
+- **Selo da abertura:** "Carvalho Tech · sites e assistente de WhatsApp" (no celular ≤420px só a 2ª parte).
+  Sub: "Conheça o Biel, seu assistente do dia a dia…"; 2º botão "Conhecer o Biel".
+- **Menu:** Telas (vitrine `#pra-quem`, que mostra as telas do painel) · Como funciona · Pacotes · Dúvidas.
+- **Seção "Sobre a Carvalho Tech" TIRADA (12/12, pedido do Gabriel).** Os textos continuam em `SOBRE` no `dados.js`
+  caso volte; CSS `.sobre/.frente/.pessoa` ficou sem uso.
+- **Pacotes (12/12):** cada card abre com uma mini cena REALISTA ("não tá realista" → refeito): as mesmas fotos
+  `notebook.webp`/`celular.webp` da demo, com um PRINT REAL do próprio site rolando na tela (`mini-site-pc.webp`,
+  `mini-site-cel.webp`: 3 telas emendadas, `print-site.js`); "Assistente Biel" = robô + celular com o print do painel
+  da agenda (`mini-painel-cel.webp`) e um brilho pulsando na linha marcada; "Completo" = notebook + celular + robô.
+  Mudou o visual do site → tirar os prints de novo. As animações param com os pacotes fora da tela. Preço e "Quero saber" na mesma linha (cabe em 1280×576). Selo
+  "recomendado" na linha do título (em cima da cena tampava o painel).
+- **Vitrine com notebook + celular** (o painel abre nos dois). No celular a composição inverte: celular
+  na frente, notebook atrás, sem o aviso.
+
+- **Seção "Teste o Biel" (`#como`, feita em 12/12, `js/demo.js`):** o visitante escolhe o nicho
+  (Unhas, Sobrancelha, Veterinário, Advocacia, Oficina, Kitnet; dados em `NICHOS` no `dados.js`, negócios
+  inventados), conversa tocando nas respostas e a confirmação VOA do celular e cai no painel do notebook
+  (agenda / cartão no funil / contrato pago), com aviso "Nova marcação pelo robô". Botão extra: lembrete da
+  véspera (agenda) ou lembrete pra quem sumiu (funil). Kitnet: Pix gerado pelo sistema marca pago sozinho;
+  "já paguei" fica "a conferir" (texto honesto). Começa sozinha ao aparecer, sem prender a rolagem.
+  Computador: notebook à esquerda, celular na frente do teclado à direita (não tampa a tela do painel).
+  Celular: só o celular; o painel entra deslizando DENTRO do aparelho; mascote ao lado; dica embaixo;
+  em tela ≤700px de altura somem rótulo, dica e "Quero um desses" (flutuante do WhatsApp continua).
+  O flutuante some enquanto os botões da demo estão na tela (celular).
+- **Aparelhos realistas** (`celular.webp`, `notebook.webp` + máscaras `tela-*.png`): a tela da foto é
+  vazada e o HTML entra por baixo com `matrix3d` (cantos medidos em `APARELHOS` no `demo.js`). Abertura
+  usa o mesmo celular com a conversa em loop e o mascote acenando ao lado (poses seguem a conversa).
+- **Demo deixa claro quem é quem (12/12):** rótulo "Seu cliente · no WhatsApp" no celular do cliente; botão
+  "Você · seu painel no [Computador] [Celular]" troca o notebook pelo celular do dono com o painel (o painel abre
+  nos dois). No celular do visitante, depois da marcação o aparelho troca sozinho pro celular do dono ("Agora é o
+  seu celular, com o painel") e volta pro cliente com "← conversa".
+- **Sinal antes de marcar (12/12):** com sinal, o robô gera o Pix e o horário fica **reservado 15 min · aguardando
+  Pix** (contorno tracejado no painel); só depois do pagamento vira **sinal pago ✓** e confirmado.
+- **Aparelhos de frente (12/12):** `celular.webp`/`notebook.webp` vêm de `ia-original/*-frente.png` (retos, sem
+  perspectiva) → encaixe 2D `matrix()` em vez de `matrix3d` (que às vezes sumia com o texto no Chrome e deixava o
+  celular "virado"). Proporções: celular 700×1387 (CSS usa `--cel-w * 2`), notebook 1200×712. Na demo do
+  computador notebook e celular ficam LADO A LADO (`100% - --cel-w - 28px`; 12/12, "celular tá tampando o notebook").
+- **Vitrine com aparelhos reais (12/12):** `montarCena` monta `.vt-note` + `.vt-cel` com as mesmas fotos e chama
+  `window.encaixarAparelhos` a cada troca.
+- **Mascote robô 3D** (escolhido 12/12 no lugar do avatar simples): robô flutuante creme com visor
+  marinho, olhos azul-céu e antena com o ponto do logo. Poses recortadas em `assets/ia/robo-{oi,pensando,comemora}.webp`
+  (mesma caixa, alinhadas; o "aponta" saiu outro robô 2x e foi descartado: o gesto de apontar é no código), geradas no ChatGPT na mesma conversa (mesmo robô). Reage na demo.
+- **Fase "bonitão" (em andamento):** feitos a abertura com celular real + mascote, a demo e a vitrine com
+  aparelhos reais (fotos de frente), passos, passagens, robô guia/demo/dúvidas, relógio no final, 22:14
+  antes e depois e troca em onda na vitrine. Flutuantes por universo FEITOS (12/12): 2 por universo, estilo do
+  mascote (creme fosco + marinho + brilho na cor do universo), dados em `MOLDES[].flutuantes` (x/y/w em % da cena
+  dos aparelhos; camada 1 perto, 2 longe e some no celular). Ficam acima do notebook/celular, nunca sobre texto; na
+  troca saem pro lado do gesto e os novos entram girando; flutuam em CSS (pausam fora da tela) e mexem com o mouse.
+  Tela baixa (≤760px de altura): menores e colados no notebook. Celular: `.vt-palco` com 44px em cima pra não
+  ficarem atrás do menu. **Pendente: `float-balao.png`** (balão com ✓, universo 1, camada 2, à direita); o relógio
+  do ChatGPT (`float-relogio-chatgpt.png`) ficou de fora: brilhoso demais perto dos outros 5 (Gemini).
+
+- **Venda = reunião (12/12):** nada de assinar/pagar no site. Todo botão leva pro WhatsApp do Gabriel,
+  onde o **robô da própria Carvalho Tech** (Biel de verdade) pergunta o que a pessoa procura (site /
+  robô + painel / os dois / dúvida), o negócio e o nome, e marca uma conversa de 20 min com o Gabriel.
+  Na reunião ele entende o negócio e configura. Continua sem preço no site. Assinatura direto no site
+  (e a cliente configurando sozinha) fica pra quando tiver muitos clientes.
+
+- **"A noite cai" (12/12, abertura → 22:14; escolhido entre 4 efeitos de rolagem):** descendo, um céu de noite
+  (`.ceu`, fixo atrás do conteúdo, com estrelas e lua) aparece com a rolagem (scrub), o celular da abertura se
+  afasta e o relógio gigante corre de 18:00 até 22:14; abertura e 22:14 ganham as cores do tema escuro (`.anoiteceu`)
+  enquanto é noite; saindo do 22:14 o céu vai embora. `main` virou camada própria (z-index 0) pro céu ficar embaixo.
+  Medido no celular 4x lento: com e sem o céu dá o mesmo (o céu não pesa).
+  A troca do texto (`.anoiteceu`) segue o progresso da TIMELINE (céu passou de meia opacidade), não o da rolagem crua:
+  com o atraso do scrub ficava texto escuro sobre céu escuro nas bordas (achado no pente fino de 12/12).
+- **"Mergulho no card" (12/12, 22:14 → vitrine):** descendo, o card "Depois · Com o Biel" cresce até cobrir a tela e
+  vira o fundo da vitrine. Camada fixa `.mergulho` (z-index 1, cor `--para` do slide atual) recortada com clip-path do
+  retângulo do card até a tela inteira, conforme a rolagem; a vitrine (z-index 2) sobe por cima. O topo da vitrine
+  começa na cor `--para` (degradê em `.vt-fundo`) pra emendar sem marca.
+  Refeito (12/12, "o branco ficou estranho"): uma cópia do card (`.mg-copia`, cores da noite) cresce COM o conteúdo
+  e esmaece; o fundo fica na cor escura do card e só vira o `--para` no fim (p .8→.98): trocar no meio dava um bloco
+  cinza chapado.
+- **"Notebook que viaja" (12/12, vitrine → demo, só computador >900px):** descendo, a tampa do notebook da vitrine
+  fecha, ele voa num arco até o lugar do notebook da demo e lá a tampa abre (scrub; subindo desfaz). Cópias em
+  `.note-voo` (fixo, z 60); os reais somem só durante a viagem. Termina em `top 22%` (com 12% o link do menu, em
+  1280×576, parava no meio e a cópia ficava por cima). Ao esconder, esconder também `.nv-par`: filho com
+  `visibility: visible` aparece mesmo com o pai `hidden` (era o "notebook parado" que o Gabriel viu).
+  Tampa gira em 3D na dobradiça (`perspective rotateX` até −86°; `scaleY` parecia tela amassada, "tá bugado"). A cópia
+  leva as variáveis de cor da origem (fora da seção ela perdia o azul e o painel ficava cinza). 
+- **Aviso do WhatsApp da vitrine TIRADO (12/12, "tire essa mensagem que tampa o notebook"):** o card "Biel · agora…"
+  que flutuava na frente do notebook saiu dos 3 universos (campo `aviso` e CSS removidos).
+- **Guia embaixo do menu:** se o link do menu leva a seção até o topo, o vão onde o guia para fica sob o menu fixo;
+  aí ele esmaece (`.guia.sob-topo`) até a página andar.
+  Ideia ainda NÃO escolhida: "pacotes em leque".
+- **Frase da demo (12/12):** "A gente configura do seu jeito, de acordo com o seu negócio." embaixo do título
+  (`.demo-sub`; "a gente configura" porque quem configura é o Gabriel na reunião). Some no celular (cortava a demo).
+- **Demo com moldes (12/12):** em cima 3 abas (📅 Marca horário · 💬 Pede orçamento · 🔁 Cobra todo mês,
+  `MOLDES_DEMO`), embaixo os nichos daquele molde. Nichos: Unhas, Sobrancelha, Veterinário, **Tatuagem** (sinal no
+  Pix) · Advocacia, Oficina, **Assistência técnica** · Kitnet, **Van escolar** (mensalidade, "você é a mãe do
+  Pedro"). Campos novos em `NICHOS`: `art` (do/da/das), `papel` e `conta` (molde contratos). No celular as 3 abas
+  dividem a largura, sem emoji. **"+ ver todos"** (12/12) no fim dos nichos abre a lista completa de negócios daquele
+  molde (`MOLDES_DEMO[].todos`); os que têm demo vêm em azul com ▸ e abrem a conversa; rodapé "Não achou o seu? Me
+  chama". Fica `position: fixed` e filha do `body` (dentro da `.demo`, que tem overflow hidden, era cortada). Abre
+  embaixo da fileira ou, se não couber, pra cima; no celular sobe do pé da tela (gaveta). Fecha se a página rolar.
+  Fecha com ×, Esc, toque fora e troca de molde.
+- **Cache (12/12):** CSS e JS entram com `?v=...` no `index.html`. Mudou CSS/JS → trocar o `v` (o Firefox do Gabriel
+  ficou com o `duvidas.js` antigo e a telinha das Dúvidas aparecia vazia).
+
+## Pendências
+- [ ] **Número do WhatsApp** real em `js/dados.js` (hoje `5500000000000`).
+- [ ] Foto do Gabriel: só se a seção Sobre voltar (foi tirada em 12/12).
+- [ ] Escolher o tom de azul definitivo dos botões.
+- [ ] Fase "bonitão": cardápio de efeitos com o Gabriel (skill, seção 1), portfólio, páginas por
+  nicho (`/veterinarios`, `/advogados`), "Teste você mesmo" apontando pro robô da Carvalho Tech.
+- [ ] Conferir domínio, Instagram e INPI de "Carvalho Tech" e INPI de "Biel".
+- [ ] `rascunhos/` fica fora do git quando o repositório do site for criado.

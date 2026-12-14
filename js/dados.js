@@ -39,9 +39,9 @@ const MOLDES = [
   {
     id: "orcamento",
     rotulo: "PEDE ORÇAMENTO",
-    pergunta: "Você faz orçamento?",
-    palavra: "FUNIL",
-    desc: "Cada pessoa que chega vira um cartão no seu painel, separada por assunto. Você vê quem está em conversa e quem recebeu proposta, e o lembrete cobra quem sumiu.",
+    pergunta: "Precisa ver antes de passar o preço?",
+    palavra: "VISITA",
+    desc: "O Biel entende o que a pessoa precisa e marca a visita ou a reunião com você. Lá você vê e combina o preço. No painel, cada pessoa vira um cartão: chegou, marcou, recebeu a proposta, fechou.",
     nichos: ["Advogado", "Contador", "Oficina", "Energia solar", "Seguros", "Corretor", "Assistência técnica"],
     cena: "funil",
     flutuantes: [
@@ -52,7 +52,7 @@ const MOLDES = [
       escuro: { de: "#2B2F78", para: "#0F1A2E", destaque: "#A9B6FF" },
       claro: { de: "#E1E3FF", para: "#F3EFE7", destaque: "#4C5FD6" },
     },
-    msg: "Oi, Gabriel! Eu trabalho com orçamento e quero ver como o Biel organizaria meus contatos.",
+    msg: "Oi, Gabriel! Eu só passo o preço depois de ver e quero ver como o Biel marcaria as visitas.",
   },
   {
     id: "mensal",
@@ -76,7 +76,7 @@ const MOLDES = [
 
 // "Como funciona": a história de um cliente, do site ao lembrete (exemplo: veterinário).
 // Demo "Teste o Biel": um assistente de exemplo por nicho (negócios e nomes INVENTADOS, só pra demonstrar).
-// molde: agenda (marca horário) · funil (pede orçamento) · contratos (cobra todo mês)
+// molde: agenda (marca horário) · funil (pede orçamento: o Biel marca a visita/reunião, o preço é combinado lá) · contratos (cobra todo mês)
 // art: artigo antes do nome do negócio ("cliente DA Clínica Patas")
 // todos: a lista completa de negócios de cada molde ("+ ver todos" na demo). Os que têm demo abrem a conversa.
 const MOLDES_DEMO = [
@@ -117,27 +117,30 @@ const NICHOS = [
     saudacao: "Olá! Sou o Biel 🤖, assistente virtual do escritório da Dra. Paula. Sobre qual assunto você precisa de ajuda?",
     assuntos: ["Trabalhista", "Família", "Previdência", "Consumidor"],
     pergunta2: "Entendi. Tem algum prazo ou audiência marcada?", respostas2: ["Sim, tem prazo", "Não é urgente"],
-    fim: "Anotei tudo. A Dra. Paula te responde até amanhã às 12h. (Eu só organizo: quem orienta é ela.)",
-    lembrete: "Oi, João! A Dra. Paula te mandou a proposta na terça. Conseguiu ver? Se tiver dúvida, é só responder.",
-    colunas: { Novo: ["Carla · família"], Conversa: ["Rui · consumidor", "Bia · trabalhista"], Proposta: ["Ana · previdência"] },
+    fim: "Anotei tudo. Marquei uma conversa com a Dra. Paula na quinta às 14h (pode ser por vídeo). Lá ela entende o caso e fala de valores.",
+    encontro: "Reunião", quando: "qui 14h",
+    lembrete: "Oi, João! Amanhã às 14h é a sua conversa com a Dra. Paula. Confirma? 🙂",
+    colunas: { Novo: ["Carla · família"], Marcado: ["Rui · consumidor", "Bia · trabalhista"], Proposta: ["Ana · previdência"] },
   },
   {
     id: "oficina", nome: "Oficina", molde: "funil", art: "da", negocio: "Oficina do Zé", emoji: "🔧", cliente: "Marcos",
     saudacao: "Oi! Sou o Biel 🤖, assistente virtual da Oficina do Zé 🔧 O que o carro está apresentando?",
     assuntos: ["Barulho", "Freio", "Revisão", "Ar-condicionado"],
     pergunta2: "Qual é o carro?", respostas2: ["Gol 2015", "Onix 2020", "HB20 2018"],
-    fim: "Anotado! O Zé te manda o orçamento ainda hoje. Se quiser, já deixo um horário reservado.",
-    lembrete: "Oi, Marcos! Conseguiu ver o orçamento? Essa semana ainda tenho horário na quinta.",
-    colunas: { Novo: ["Rita · revisão"], Conversa: ["Léo · freio", "Sônia · barulho"], Proposta: ["Caio · embreagem"] },
+    fim: "Anotado! Pra passar o valor, o Zé precisa ver o carro. Deixei marcado: quinta às 9h aqui na oficina 🔧",
+    encontro: "Visita", quando: "qui 9h",
+    lembrete: "Oi, Marcos! Amanhã às 9h o Zé te espera pra ver o carro. Confirma? 🔧",
+    colunas: { Novo: ["Rita · revisão"], Marcado: ["Léo · freio", "Sônia · barulho"], Proposta: ["Caio · embreagem"] },
   },
   {
     id: "assistencia", nome: "Assistência técnica", molde: "funil", art: "da", negocio: "Conserta Cel", emoji: "📱", cliente: "Renata",
     saudacao: "Oi! Sou o Biel 🤖, assistente virtual da Conserta Cel 📱 O que aconteceu com o aparelho?",
     assuntos: ["Tela quebrada", "Bateria", "Não liga", "Caiu na água"],
     pergunta2: "Qual é o modelo?", respostas2: ["iPhone 11", "Galaxy A54", "Moto G84"],
-    fim: "Anotado! Te mando o orçamento em até 1 hora. Aprovou, fica pronto no mesmo dia.",
-    lembrete: "Oi, Renata! O orçamento da sua tela vale até sexta. Quer que eu reserve a peça?",
-    colunas: { Novo: ["Júlio · bateria"], Conversa: ["Tais · não liga", "Beto · tela"], Proposta: ["Nina · conector"] },
+    fim: "Anotado! O técnico precisa ver o aparelho pra passar o valor. Marquei a avaliação amanhã às 10h, sem compromisso 📱",
+    encontro: "Avaliação", quando: "amanhã 10h",
+    lembrete: "Oi, Renata! Amanhã às 10h é a avaliação do seu aparelho. Confirma? 📱",
+    colunas: { Novo: ["Júlio · bateria"], Marcado: ["Tais · não liga", "Beto · tela"], Proposta: ["Nina · conector"] },
   },
   {
     id: "kitnet", nome: "Kitnet", molde: "contratos", art: "das", negocio: "Kitnets do Sr. Antônio", emoji: "🏠", cliente: "Bruno",
@@ -159,7 +162,7 @@ const TRILHA = [
   { t: "Acha", d: "Te acha no Google e no seu site: do negócio, cardápio, vitrine ou portfólio." },
   { t: "Chama", d: "O cliente chama no WhatsApp, às 22h ou no domingo." },
   { t: "Responde", d: "O Biel responde na hora, do jeito que a gente combinou com você." },
-  { t: "Marca", d: "Marca horário, visita ou orçamento direto no seu painel." },
+  { t: "Marca", d: "Marca horário, visita ou reunião direto no seu painel." },
   { t: "Paga", d: "Cobra o sinal ou a mensalidade por Pix, só se você quiser." },
   { t: "Lembra", d: "Lembra o cliente na véspera. Ninguém esquece." },
   { t: "Volta", d: "Chama de novo no ritmo de cada cliente: uma de 15 em 15 dias, outra toda semana." },

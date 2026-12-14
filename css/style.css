@@ -643,7 +643,7 @@ main { position: relative; z-index: 0; }
 .pn-compacto .pn-ct { grid-template-columns: minmax(0, 1fr); }
 .pn-compacto .pn-ct > em { grid-column: 1; }
 .pn-compacto .pn-funil { grid-template-columns: 1fr; }
-.pn-compacto .pn-col:nth-child(2) { display: none; }
+.pn-compacto .pn-col:nth-child(3) { display: none; } /* no celular do dono: Novo e Marcado (onde a visita cai) */
 .pn-l.reserva { background: none; box-shadow: inset 3px 0 0 var(--apoio); outline: 1.5px dashed color-mix(in srgb, var(--apoio) 60%, transparent); outline-offset: -2px; }
 /* rótulos: quem está em cada aparelho */
 .ap-rot { position: absolute; z-index: 4; left: 50%; top: -10px; translate: -50% -100%; white-space: nowrap; font-size: 12.5px; padding: 6px 12px; border-radius: 99px; background: var(--superficie); color: var(--suave); box-shadow: inset 0 0 0 1px var(--borda); }
@@ -785,7 +785,7 @@ main { position: relative; z-index: 0; }
   .vt-note .ag-s { height: 18px; border-radius: 5px; font-size: 0; }
   .vt-note .ag-h, .vt-note .ag-d { font-size: 8px; }
   .vt-note .fn { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .vt-note .fn-col:nth-child(2) { display: none; }
+  .vt-note .fn-col:nth-child(3) { display: none; } /* esconde "Proposta": o cartão anda de Novo pra Marcado */
   .vt-note .fn-card { font-size: 9px; padding: 5px; }
   .vt-note .mn-l { padding: 7px 0; font-size: 9.5px; } .vt-note .mn-l .chip { display: none; }
   .sec-tit { font-size: min(10vw, 52px); }

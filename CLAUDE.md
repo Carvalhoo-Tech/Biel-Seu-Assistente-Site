@@ -142,6 +142,13 @@ e `../MODELO-SISTEMAS.md` (o que é o sistema, preços de referência).
   varredura sem tela vazia, celular 4x lento a 59,8 fps (pior quadro 33 ms), 514 KB, zero 404.
   A auditoria do menu não mede `.demo-lado` (display: contents): medir a demo com o fim de `.demo-acoes`. A auditoria-contraste acusa
   botões em pílula por engano (mede o fundo em volta do botão); na conta real passam.
+- **Quem pede orçamento: o Biel MARCA, não passa preço (14/12, decisão do Gabriel):** "não tem como passar um valor
+  sem ver antes; é marcar uma reunião e nessa conversa falar de preço". Slide 2 da vitrine: "Precisa ver antes de
+  passar o preço?", palavra gigante VISITA; o quadro do painel tem as colunas **Novo · Marcado · Proposta · Fechou**
+  (antes "Conversa"), e a animação leva a Carla de Novo pra Marcado ("reunião sex 10h"). Demo (Advocacia, Oficina,
+  Assistência técnica): o Biel marca reunião/visita/avaliação (`encontro`, `quando` em `NICHOS`), o cartão cai em
+  "Marcado" e o botão extra é o lembrete da VÉSPERA (não mais "cobrar quem sumiu" sobre um orçamento). No celular
+  some a coluna Proposta (nunca a Marcado). Preço só em serviço de tabela (ex.: pé e mão R$ 60 no 22:14).
 - **Telas da vitrine = telas do painel** (12/12): topo com logo + "Biel" à esquerda e o nome
   da tela à direita (Agenda da semana / Contatos / Contratos); descrições falam "no seu painel".
 - **Sem preço no site** (12/12): nem do pacote Site ("pagamento único · sob consulta").

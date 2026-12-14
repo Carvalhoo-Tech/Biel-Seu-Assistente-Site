@@ -122,7 +122,7 @@
       const cols = Object.entries(nicho.colunas).map(([t, cards]) => {
         let lista = cards.map((c) => `<div class="pn-card">${c}</div>`).join("");
         if (estado.card && estado.card.col === t) lista = `<div class="pn-card nova" data-alvo="card">${estado.card.txt}<small>${estado.card.tag}</small></div>` + lista;
-        if (t === "Novo" && !estado.card) lista = `<div class="pn-card vaga" data-alvo="card"></div>` + lista;
+        if (t === "Marcado" && !estado.card) lista = `<div class="pn-card vaga" data-alvo="card"></div>` + lista;
         return `<div class="pn-col"><b>${t}</b>${lista}</div>`;
       }).join("");
       return `<div class="pn-funil">${cols}</div>`;
@@ -410,31 +410,31 @@
     const a = n.assuntos[await escolher(n.assuntos, tk)];
     if (!vivo()) return;
     if (!(await robôDiz(n.pergunta2, tk))) return;
-    const r = await escolher(n.respostas2, tk);
+    await escolher(n.respostas2, tk);
     const fim = await robôDiz(n.fim, tk);
     if (!fim) return;
-    const tag = n.id === "advocacia" ? (r === 0 ? "urgente" : "sem prazo") : n.respostas2[r];
-    estado.card = { col: "Novo", txt: `${n.cliente} · ${a.toLowerCase()}`, tag };
+    // o Biel não passa preço: marca a visita/reunião (o valor é combinado lá, pedido do Gabriel em 14/12)
+    const tag = `${n.encontro.toLowerCase()} ${n.quando}`;
+    estado.card = { col: "Marcado", txt: `${n.cliente} · ${a.toLowerCase()}`, tag };
     desenharPainel();
     await voar(fim, `${n.cliente} · ${a.toLowerCase()}`);
     if (!vivo()) return;
-    toast(`Novo contato: ${n.cliente} · ${a.toLowerCase()}`);
-    falarDica(noPainel("Virou um cartão no painel, separado por assunto ✓"));
+    toast(`${n.encontro} marcada: ${n.cliente} · ${n.quando}`);
+    falarDica(noPainel(`${n.encontro} marcada no painel, com o assunto anotado ✓`));
     estado.lembrete = () => lembreteFunil(tk);
-    mostrarExtra("Ver o lembrete pra quem sumiu");
+    mostrarExtra("Ver o lembrete da véspera");
     setTimeout(() => vivo() && pose(robo, "oi"), 2600);
   }
   async function lembreteFunil(tk) {
     mostrarDono(false);
     chat.innerHTML = "";
-    divisor("3 dias depois, sem resposta");
-    estado.card.col = "Proposta";
+    divisor("Na véspera");
     estado.card.tag = "lembrete enviado";
     if (!(await robôDiz(nicho.lembrete, tk, 500))) return;
     desenharPainel();
     if (celular()) mostrarDono(true);
     toast("Lembrete enviado sozinho");
-    falarDica("Ninguém fica esquecido: o Biel cobra quem sumiu.");
+    falarDica("Na véspera o Biel lembra. Ninguém esquece a visita.");
     pose(robo, "comemora");
     esconderExtra();
   }

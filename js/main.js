@@ -298,9 +298,10 @@
       const c = (n, s, cls = "") => `<div class="fn-card ${cls}">${n}<small>${s}</small></div>`;
       return montarCena({
         menu: ["hoje", "clientes", "agenda", "servicos"], ativo: "clientes", titulo: "Contatos",
-        corpo: `<div class="fn">${col("Novo", c("Carla", "trabalhista") + c("Rui", "família"))}${col("Conversa", c("Júlia", "consumidor"))}${col("Proposta", c("Paulo", "trabalhista", "vai") + c("Ana", "previdência"))}${col("Fechou", c("Marcos", "família"))}</div>`,
+        // colunas = o caminho de quem pede orçamento: chegou → visita/reunião marcada → recebeu a proposta → fechou
+        corpo: `<div class="fn">${col("Novo", c("Rui", "família") + c("Carla", "trabalhista", "vai"))}${col("Marcado", c("Júlia", "reunião qui 14h"))}${col("Proposta", c("Paulo", "trabalhista") + c("Ana", "previdência"))}${col("Fechou", c("Marcos", "família"))}</div>`,
         celTitulo: "Contatos",
-        celCorpo: mcL("Paulo", "trabalhista", '<span class="chip cheio mc-alvo">proposta</span>') + mcL("Ana", "previdência", '<span class="chip">proposta</span>') + mcL("Júlia", "consumidor", '<span class="chip">conversa</span>') + mcL("Carla", "trabalhista", '<span class="chip">novo</span>'),
+        celCorpo: mcL("Carla", "trabalhista", '<span class="chip mc-alvo">novo</span>') + mcL("Júlia", "reunião qui 14h", '<span class="chip">marcado</span>') + mcL("Paulo", "trabalhista", '<span class="chip">proposta</span>') + mcL("Marcos", "família", '<span class="chip cheio">fechou ✓</span>'),
       });
     },
     mensal() {
@@ -327,9 +328,11 @@
     } else if (tipo === "funil") {
       const card = $(".fn-card.vai", cenaEl), chipCel = $(".mc-alvo", cenaEl);
       const passo = () => card.parentElement.offsetWidth + 8;
-      tl.set(card, { x: 0 }).call(() => { chipCel.textContent = "proposta"; })
+      // a Carla chega (Novo) e o Biel marca a reunião: o cartão anda pra "Marcado" e ganha o dia
+      const sub = card.querySelector("small");
+      tl.set(card, { x: 0 }).call(() => { chipCel.textContent = "novo"; chipCel.classList.remove("cheio"); sub.textContent = "trabalhista"; })
         .to(card, { x: () => passo(), duration: 0.8, ease: "power2.inOut" }, 1)
-        .call(() => { chipCel.textContent = "fechou ✓"; }, null, 1.8)
+        .call(() => { chipCel.textContent = "marcado ✓"; chipCel.classList.add("cheio"); sub.textContent = "reunião sex 10h"; }, null, 1.8)
         .fromTo(chipCel, { scale: 0.8 }, { scale: 1, duration: 0.4, ease: "back.out(2)" }, 1.8)
         .to(card, { scale: 1.06, duration: 0.2, yoyo: true, repeat: 1 }, 1.8)
         .to(card, { opacity: 0, duration: 0.4 }, 5.6)

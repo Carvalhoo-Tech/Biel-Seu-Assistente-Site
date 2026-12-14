@@ -1,133 +1,158 @@
-/* Biel · final: relógio de 24 h com o mascote no meio.
-   A pessoa arrasta o ponteiro pra qualquer hora → chega a mensagem de um cliente daquela hora → o robô responde.
-   Sem ninguém mexer, o ponteiro passeia sozinho por algumas horas (só com o final na tela). Conversas de EXEMPLO. */
+/* Biel · final: o robô que a pessoa joga pro lado (14/12, pedido do Gabriel: "um robô que você pode girar, jogar
+   pro lado, algo interativo"; o relógio de 24 h que ficava aqui foi pro 22:14).
+   Arrasta e solta com força: ele sai rodando, quica nas bordas da seção, fica tonto e volta voando pro lugar,
+   comemorando ("Eu sempre volto. E respondo."). Toque rápido: dá um giro. Teclado (Enter/Espaço): é jogado.
+   Só transform (x, y, rotation) no botão .fi-jogo; o .fi-robo dentro dele é do "chegar voando" do main.js. */
 (() => {
   "use strict";
-  const rel = document.querySelector(".relogio");
-  if (!rel) return;
-  const $ = (s) => document.querySelector(s);
-  const robo = $(".fi-robo"), pino = $(".rl-pino"), feito = $(".rl-feito"), hora = $(".rl-hora");
-  const quando = $(".fi-quando"), msgC = $(".fi-msg.c"), msgR = $(".fi-msg.r"), tempo = $(".fi-tempo");
+  const jogo = document.querySelector(".fi-jogo");
+  if (!jogo) return;
+  const sec = document.querySelector(".final"), casa = document.querySelector(".fi-casa");
+  const robo = jogo.querySelector(".fi-robo"), balao = document.querySelector(".fi-balao");
   const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const temGsap = typeof gsap !== "undefined";
-  // a seção acompanha a hora do ponteiro: escurece de noite (com estrelas), clareia de dia, luz lilás no amanhecer/entardecer
-  const fin = $(".final");
-  fin.insertAdjacentHTML("afterbegin", '<div class="fi-fundo" aria-hidden="true"><i class="fi-noite"></i><i class="fi-sol"></i></div>');
-  const fNoite = $(".fi-noite"), fSol = $(".fi-sol");
-  const cl = (v) => Math.max(0, Math.min(1, v));
+  const pose = (p) => (robo.dataset.pose = p);
+  let nFala = 0, tBalao = 0;
+  function falar(txt, ms = 2800) {
+    clearTimeout(tBalao);
+    balao.textContent = txt;
+    balao.classList.add("on");
+    tBalao = setTimeout(() => balao.classList.remove("on"), ms);
+  }
+  const proxFala = () => FALAS_VOLTA[nFala++ % FALAS_VOLTA.length];
 
-  // faixas do dia: o que um cliente manda nessa hora e o que o robô responde (exemplos)
-  const FAIXAS = [
-    { ate: 5 * 60, nome: "madrugada", c: "Oi, vocês atendem sábado?", r: "Atendo sim! Sábado tenho 9h e 11h. Quer que eu marque?", t: "ninguém precisou acordar" },
-    { ate: 9 * 60, nome: "cedinho", c: "Dá pra remarcar meu horário de hoje?", r: "Claro! Tenho 15h ou 17h. Qual fica melhor?", t: "antes de você abrir as portas" },
-    { ate: 12 * 60, nome: "manhã", c: "Qual o valor do serviço?", r: "Te mando a tabela agora 👇 Quer já deixar um horário reservado?", t: "enquanto você atendia outro cliente" },
-    { ate: 14 * 60, nome: "almoço", c: "Tô no almoço, consigo marcar rapidinho?", r: "Consegue! Amanhã 10h ou 14h?", t: "no seu horário de almoço" },
-    { ate: 18 * 60, nome: "tarde", c: "Vocês fazem orçamento?", r: "Faço sim. Me conta o que precisa que eu já anoto pro responsável.", t: "com as suas mãos ocupadas" },
-    { ate: 21 * 60, nome: "fim do dia", c: "Saí do trabalho agora, ainda dá pra hoje?", r: "Hoje lotou 😕 Amanhã às 8h tem vaga. Marco?", t: "depois do expediente" },
-    { ate: 24 * 60, nome: "noite", c: "Boa noite! Tem horário amanhã?", r: "Boa noite! Tenho 10h, 14h e 16h 🙂", t: "às 22h, sem ninguém de plantão" },
-  ];
-  const faixa = (m) => FAIXAS.find((f) => m < f.ate);
-  const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  // sem animação: o toque só troca a pose e ele fala
+  if (!temGsap || reduz) {
+    jogo.addEventListener("click", () => { pose("comemora"); falar(proxFala()); setTimeout(() => pose("oi"), 1500); });
+    return;
+  }
 
-  /* ----- marcas do relógio (24 risquinhos; 0, 6, 12, 18 com número) ----- */
-  const ns = "http://www.w3.org/2000/svg";
-  const marcas = $(".rl-marcas");
-  for (let h = 0; h < 24; h++) {
-    const a = (h / 24) * Math.PI * 2, g = h % 6 === 0;
-    const l = document.createElementNS(ns, "line");
-    const r1 = g ? 152 : 158, r2 = 166;
-    l.setAttribute("x1", 200 + r1 * Math.sin(a)); l.setAttribute("y1", 200 - r1 * Math.cos(a));
-    l.setAttribute("x2", 200 + r2 * Math.sin(a)); l.setAttribute("y2", 200 - r2 * Math.cos(a));
-    if (g) l.classList.add("grande");
-    marcas.append(l);
-    if (g) {
-      const t = document.createElementNS(ns, "text");
-      t.setAttribute("x", 200 + 134 * Math.sin(a)); t.setAttribute("y", 200 - 134 * Math.cos(a));
-      t.textContent = `${h}h`;
-      marcas.append(t);
+  const st = { x: 0, y: 0, r: 0 };
+  const aplicar = () => gsap.set(jogo, { x: st.x, y: st.y, rotation: st.r });
+  let estado = "parado"; // parado · segurando · voando · voltando
+  let amostras = [], vx = 0, vy = 0, w = 0, ini = null, voo = null, tVolta = 0;
+
+  // limites: a seção inteira (o robô pode passar por cima do título enquanto voa; ele sempre volta pro lugar)
+  function limites() {
+    const s = sec.getBoundingClientRect(), c = casa.getBoundingClientRect(), j = jogo.getBoundingClientRect();
+    const ox = j.left - st.x - c.left, oy = j.top - st.y - c.top; // onde o robô fica com x=y=0
+    const x0 = c.left + ox, y0 = c.top + oy;
+    return { minX: s.left + 8 - x0, maxX: s.right - 8 - j.width - x0, minY: s.top + 8 - y0, maxY: s.bottom - 8 - j.height - y0 };
+  }
+
+  /* ----- arrastar ----- */
+  jogo.addEventListener("pointerdown", (e) => {
+    if (estado === "voltando" && voo) voo.kill();
+    gsap.killTweensOf(jogo);
+    st.x = gsap.getProperty(jogo, "x"); st.y = gsap.getProperty(jogo, "y"); st.r = gsap.getProperty(jogo, "rotation");
+    clearTimeout(tVolta);
+    gsap.ticker.remove(voar);
+    estado = "segurando";
+    jogo.setPointerCapture(e.pointerId);
+    ini = { px: e.clientX, py: e.clientY, x: st.x, y: st.y, t: performance.now(), moveu: false };
+    amostras = [{ x: e.clientX, y: e.clientY, t: ini.t }];
+    jogo.classList.add("pego");
+    pose("comemora");
+  });
+  jogo.addEventListener("pointermove", (e) => {
+    if (estado !== "segurando") return;
+    const dx = e.clientX - ini.px, dy = e.clientY - ini.py;
+    if (Math.hypot(dx, dy) > 6) ini.moveu = true;
+    const L = limites();
+    st.x = Math.max(L.minX, Math.min(L.maxX, ini.x + dx));
+    st.y = Math.max(L.minY, Math.min(L.maxY, ini.y + dy));
+    const t = performance.now();
+    amostras.push({ x: e.clientX, y: e.clientY, t });
+    while (amostras.length > 2 && t - amostras[0].t > 90) amostras.shift();
+    // inclina pro lado que está sendo puxado
+    const a = amostras[0], dt = Math.max(16, t - a.t);
+    st.r += (((e.clientX - a.x) / dt) * 14 - st.r) * 0.25;
+    aplicar();
+  });
+  function soltar(e) {
+    if (estado !== "segurando") return;
+    jogo.classList.remove("pego");
+    const t = performance.now(), a = amostras[0];
+    const dt = Math.max(16, t - a.t) / 1000;
+    vx = (e.clientX - a.x) / dt; vy = (e.clientY - a.y) / dt;
+    if (!ini.moveu && t - ini.t < 350) return girar(); // toque rápido: dá um giro
+    if (Math.hypot(vx, vy) < 250) return voltar(false); // soltou devagar: só volta pro lugar
+    jogar();
+  }
+  jogo.addEventListener("pointerup", soltar);
+  jogo.addEventListener("pointercancel", (e) => { if (estado === "segurando") { jogo.classList.remove("pego"); voltar(false); } });
+  // teclado (Enter/Espaço chegam como click com detail 0): é jogado pra um lado
+  jogo.addEventListener("click", (e) => {
+    if (e.detail !== 0 || estado !== "parado") return;
+    const lado = Math.random() < 0.5 ? -1 : 1;
+    vx = lado * 1600; vy = -700;
+    pose("comemora");
+    jogar();
+  });
+
+  /* ----- toque: um giro ----- */
+  function girar() {
+    estado = "voltando";
+    pose("comemora");
+    voo = gsap.timeline({ onComplete: () => { estado = "parado"; st.r = 0; gsap.set(jogo, { rotation: 0 }); pose("oi"); } })
+      .to(jogo, { rotation: "+=360", duration: 0.8, ease: "power2.out" })
+      .to(jogo, { y: -26, duration: 0.3, ease: "power2.out", yoyo: true, repeat: 1 }, 0);
+    falar("Weee! 🤖", 1400);
+  }
+
+  /* ----- voar solto: inércia, quica nas bordas, gira conforme a velocidade ----- */
+  let tVoo = 0, ultimo = 0;
+  function jogar() {
+    estado = "voando";
+    vx = Math.max(-3200, Math.min(3200, vx)); vy = Math.max(-3200, Math.min(3200, vy));
+    w = vx * 0.45 + (Math.random() - 0.5) * 120; // graus por segundo
+    tVoo = 0; ultimo = performance.now();
+    pose("comemora");
+    gsap.ticker.add(voar);
+  }
+  function voar() {
+    const agora = performance.now(), dt = Math.min(0.05, (agora - ultimo) / 1000);
+    ultimo = agora; tVoo += dt;
+    const L = limites(), atrito = Math.pow(0.18, dt); // perde ~82% da velocidade por segundo
+    vx *= atrito; vy = vy * atrito + 900 * dt; // um pouco de "gravidade"
+    w *= Math.pow(0.35, dt);
+    st.x += vx * dt; st.y += vy * dt; st.r += w * dt;
+    const quica = 0.62;
+    if (st.x < L.minX) { st.x = L.minX; vx = Math.abs(vx) * quica; w = -w * 0.8; }
+    if (st.x > L.maxX) { st.x = L.maxX; vx = -Math.abs(vx) * quica; w = -w * 0.8; }
+    if (st.y < L.minY) { st.y = L.minY; vy = Math.abs(vy) * quica; }
+    if (st.y > L.maxY) { st.y = L.maxY; vy = -Math.abs(vy) * quica; vx *= 0.85; }
+    aplicar();
+    if ((Math.hypot(vx, vy) < 90 && tVoo > 0.5) || tVoo > 2.6) {
+      gsap.ticker.remove(voar);
+      tonto();
     }
   }
 
-  /* ----- desenha a hora (ponteiro, arco, céu) ----- */
-  let min = 22 * 60 + 14, faixaAtual = null, tResp = 0, ficha = 0;
-  function pintar(m) {
-    min = ((Math.round(m) % 1440) + 1440) % 1440;
-    const a = (min / 1440) * Math.PI * 2;
-    pino.style.left = 50 + 45 * Math.sin(a) + "%";
-    pino.style.top = 50 - 45 * Math.cos(a) + "%";
-    feito.style.strokeDasharray = `${Math.max(1, min)} 1440`;
-    hora.textContent = hhmm(min);
-    // 0 de madrugada, 1 ao meio-dia
-    const dia = (1 - Math.cos(((min - 60) / 1440) * Math.PI * 2)) / 2;
-    rel.style.setProperty("--dia", dia.toFixed(3));
-    // noite: escuro total das ~21h às ~5h; amanhecer (~6h) e entardecer (~18h30) com a luz lilás
-    const noite = cl((0.5 - dia) / 0.2);
-    fNoite.style.opacity = noite.toFixed(3);
-    fSol.style.opacity = (cl(1 - Math.abs(dia - 0.45) / 0.13)).toFixed(3);
-    fin.classList.toggle("anoiteceu", noite > 0.5);
-    rel.setAttribute("aria-valuenow", min);
-    rel.setAttribute("aria-valuetext", hhmm(min));
-    const f = faixa(min);
-    if (f !== faixaAtual) { faixaAtual = f; chega(f); }
-    else quando.textContent = `${f.nome} · ${hhmm(min)}`;
+  /* ----- tonto e volta pro lugar ----- */
+  function tonto() {
+    estado = "voltando";
+    pose("pensando");
+    falar("Ui… 😵‍💫", 1100);
+    voo = gsap.timeline()
+      .to(jogo, { rotation: st.r + 12, duration: 0.18, ease: "sine.inOut", yoyo: true, repeat: 3 })
+      .add(() => voltar(true));
   }
-  // chega um cliente nessa faixa; o robô pensa e responde
-  function chega(f) {
-    const minha = ++ficha;
-    clearTimeout(tResp);
-    quando.textContent = `${f.nome} · ${hhmm(min)}`;
-    msgC.textContent = f.c;
-    msgR.textContent = "•••";
-    msgR.classList.add("dig");
-    tempo.textContent = "";
-    robo.dataset.pose = "pensando";
-    if (temGsap && !reduz) gsap.fromTo(msgC, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" });
-    tResp = setTimeout(() => {
-      if (minha !== ficha) return;
-      msgR.textContent = f.r;
-      msgR.classList.remove("dig");
-      tempo.textContent = `respondido em 3 s · ${f.t}`;
-      robo.dataset.pose = "comemora";
-      if (temGsap && !reduz) gsap.fromTo(msgR, { y: 10, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.4)" });
-      setTimeout(() => minha === ficha && (robo.dataset.pose = "oi"), 1600);
-    }, reduz ? 0 : 900);
+  function voltar(comemora) {
+    estado = "voltando";
+    gsap.ticker.remove(voar);
+    const meio = { y: Math.min(st.y, 0) - 90 };
+    // volta num arco: sobe um pouco e pousa no lugar, endireitando
+    voo = gsap.timeline({
+      onComplete: () => {
+        estado = "parado"; st.x = st.y = st.r = 0;
+        if (comemora) { pose("comemora"); falar(proxFala()); tVolta = setTimeout(() => pose("oi"), 1800); } else pose("oi");
+      },
+    })
+      .to(jogo, { x: 0, duration: 0.9, ease: "power2.inOut" }, 0)
+      .to(jogo, { y: meio.y, duration: 0.45, ease: "power2.out" }, 0)
+      .to(jogo, { y: 0, duration: 0.45, ease: "power2.in" }, 0.45)
+      .to(jogo, { rotation: Math.round(st.r / 360) * 360, duration: 0.9, ease: "power2.inOut" }, 0)
+      .set(jogo, { rotation: 0 });
   }
-
-  /* ----- arrastar o ponteiro (mouse e dedo) ----- */
-  let solto = true;
-  const doPonto = (e) => {
-    const r = rel.getBoundingClientRect();
-    const a = Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2)));
-    return ((a / (Math.PI * 2)) * 1440 + 1440) % 1440;
-  };
-  rel.addEventListener("pointerdown", (e) => { parar(); solto = false; rel.setPointerCapture(e.pointerId); pintar(doPonto(e)); });
-  rel.addEventListener("pointermove", (e) => { if (!solto) pintar(doPonto(e)); });
-  const soltar = () => (solto = true);
-  rel.addEventListener("pointerup", soltar);
-  rel.addEventListener("pointercancel", soltar);
-  rel.addEventListener("keydown", (e) => {
-    const d = { ArrowRight: 15, ArrowUp: 15, ArrowLeft: -15, ArrowDown: -15, PageUp: 60, PageDown: -60 }[e.key];
-    if (d) { e.preventDefault(); parar(); pintar(min + d); }
-  });
-
-  /* ----- o ponteiro gira sozinho, sem parar (12/12, pedido do Gabriel): uma volta de 24 h a cada 48 s, só com o
-     final na tela. A pessoa mexeu (arrastou/teclado)? Para; 4 s depois de soltar, volta a girar de onde ela deixou. */
-  const VOLTA_S = 30; // uma volta de 24 h em 30 s (mais rápido, a faixa do almoço não dava tempo de ler)
-  let mexeu = false, visivel = false, tVolta = 0, acc = 0;
-  function girar(_t, dt) {
-    if (mexeu || !visivel || solto === false) return;
-    if (Math.abs(acc - min) > 1.5) acc = min;           // a pessoa mexeu: continua de onde ela deixou
-    acc = (acc + (Math.min(dt, 100) / 1000) * (1440 / VOLTA_S)) % 1440;   // conta com fração (pintar arredonda)
-    pintar(acc);
-  }
-  function parar() {
-    mexeu = true;
-    clearTimeout(tVolta);
-    tVolta = setTimeout(() => (mexeu = false), 4000);
-  }
-  rel.addEventListener("pointerup", () => { clearTimeout(tVolta); tVolta = setTimeout(() => (mexeu = false), 4000); });
-  if (temGsap && !reduz) gsap.ticker.add(girar);
-  new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }, { threshold: 0.4 }).observe(rel);
-
-  pintar(min);
 })();

@@ -41,7 +41,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=1214c">
+<link rel="stylesheet" href="css/style.css?v=1214k">
 </head>
 <body>
 <div class="loader" aria-hidden="true">
@@ -91,6 +91,9 @@
         <a class="btn btn-g" data-wa href="#"><svg class="i-wa" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg>Falar no WhatsApp</a>
         <a class="btn btn-sec btn-g" href="#como">Conhecer o Biel</a>
       </div>
+      <!-- trilha: os passos acendem junto com a conversa do celular (no celular ela vai pra baixo do aparelho, main.js) -->
+      <ol class="ab-trilha" aria-label="Do primeiro oi até o cliente voltar"></ol>
+      <p class="ab-trilha-txt"></p>
     </div>
     <div class="ab-cel" aria-hidden="true">
       <div class="aparelho ap-cel" data-aparelho="celular">
@@ -108,35 +111,34 @@
     </div>
   </section>
 
-  <!-- 2. O PROBLEMA -->
+  <!-- 2. O PROBLEMA: 22:14 + relógio. Girar o relógio muda os números, o título, o céu e a conversa dos 2 cards -->
   <section class="problema" id="problema">
     <div class="prob-txt">
-      <div class="prob-hora" aria-hidden="true"><span>22</span><i>:</i><span>14</span></div>
+      <div class="prob-topo">
+        <div class="mini-rel" role="slider" tabindex="0" aria-label="Hora em que o cliente chama (gire o relógio)" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="1334" aria-valuetext="22:14">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="mr-fundo" cx="50" cy="50" r="38"/><circle class="mr-trilho" cx="50" cy="50" r="45"/><circle class="mr-feito" cx="50" cy="50" r="45" pathLength="1440" transform="rotate(-90 50 50)"/><g class="mr-marcas"></g></svg>
+          <span class="mr-astro" aria-hidden="true"></span>
+          <span class="mr-pino" aria-hidden="true"></span>
+        </div>
+        <div class="prob-hora" aria-hidden="true"><span>22</span><i>:</i><span>14</span></div>
+      </div>
       <p class="prob-linhas">
-        <span class="pl"><span>O cliente chama às 22h.</span></span>
+        <span class="pl"><span>O cliente chama às <span class="pl-hh">22h</span>.</span></span>
         <span class="pl pl-forte"><span>E aí?</span></span>
       </p>
+      <p class="prob-dica"><span aria-hidden="true">↻</span> Gire o relógio: o cliente chama a qualquer hora</p>
     </div>
     <div class="ad">
       <article class="ad-card antes">
         <header class="ad-cab"><span class="ad-tag">Antes</span><b>Ninguém responde</b></header>
-        <p class="ad-quem"><span class="app-av">💅</span><span><b>Studio da Ju</b><small>visto por último às 19:02</small></span><span class="ad-hora">22:14</span></p>
-        <div class="ad-chat">
-          <div class="bolha eu" data-t="0.3" data-h="22:14">Boa noite! Tem horário amanhã pra pé e mão?<small>22:14 ✓✓</small></div>
-          <div class="bolha eu" data-t="2.2" data-h="22:31">Oi? 😕<small>22:31 ✓✓</small></div>
-          <div class="bolha eu" data-t="3.8" data-h="22:47">Deixa, consegui em outro lugar.<small>22:47 ✓✓</small></div>
-        </div>
-        <p class="ad-fim" data-t="4.5">✕ Às 22:47 marcou no concorrente</p>
+        <p class="ad-quem"><span class="app-av">💅</span><span><b>Studio da Ju</b><small class="ad-visto">visto por último às 19:02</small></span><span class="ad-hora">22:14</span></p>
+        <div class="ad-chat"></div>
+        <p class="ad-fim" data-t="4.5"></p>
       </article>
       <article class="ad-card depois">
         <header class="ad-cab"><span class="ad-tag">Depois</span><b>Com o Biel</b></header>
         <p class="ad-quem"><span class="app-av">💅</span><span><b>Studio da Ju</b><small>Biel<span class="so-largo"> · assistente</span> · online</small></span><span class="ad-hora">22:14</span></p>
-        <div class="ad-chat">
-          <div class="bolha eu" data-t="0.3" data-h="22:14">Boa noite! Tem horário amanhã pra pé e mão?<small>22:14 ✓✓</small></div>
-          <div class="bolha" data-t="1.6" data-dig="0.7" data-h="22:14">Boa noite! 🙂 Amanhã tenho 10h, 14h e 16h.<small>22:14</small></div>
-          <div class="bolha eu" data-t="2.7" data-h="22:15">14h<small>22:15 ✓✓</small></div>
-          <div class="bolha" data-t="3.8" data-dig="0.6" data-h="22:15">Marcado! Amanhã às 14h <b>✓</b> Te lembro na véspera.<small>22:15</small></div>
-        </div>
+        <div class="ad-chat"></div>
         <p class="ad-fim" data-t="4.5">✓ Respondido em 3 segundos</p>
       </article>
     </div>
@@ -259,36 +261,26 @@
     <div class="faq"></div>
   </section>
 
-  <!-- 9. FINAL: relógio de 24 h. A pessoa escolhe a hora, chega um cliente, o robô responde. -->
+  <!-- 9. FINAL: o robô que a pessoa joga pro lado (arrasta e solta). Ele sai rodando, quica nas bordas e volta. -->
   <section class="final">
     <header class="fi-cab">
-      <p class="fi-ante">O cliente chama a qualquer hora.</p>
-      <h2 class="fi-tit">Escolhe uma. <em>Eu respondo.</em></h2>
+      <p class="fi-ante">Último teste: pode me jogar pro lado.</p>
+      <h2 class="fi-tit">Eu sempre volto. <em>E respondo.</em></h2>
     </header>
     <div class="fi-palco">
-      <div class="relogio" role="slider" tabindex="0" aria-label="Hora em que o cliente chama (arraste o ponteiro)" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="1334" aria-valuetext="22:14">
-        <div class="rl-ceu" aria-hidden="true"><i class="rl-estrelas"></i><i class="rl-sol"></i></div>
-        <svg class="rl-svg" viewBox="0 0 400 400" aria-hidden="true">
-          <circle class="rl-trilho" cx="200" cy="200" r="180"/>
-          <circle class="rl-feito" cx="200" cy="200" r="180" pathLength="1440" transform="rotate(-90 200 200)"/>
-          <g class="rl-marcas"></g>
-        </svg>
-        <div class="robo fi-robo" data-pose="oi" aria-hidden="true"><div class="robo-flut"><div class="robo-incl">
-          <img class="p-oi" src="assets/ia/robo-oi.webp?v=2" alt="" width="524" height="640" loading="lazy">
-          <img class="p-pensando" src="assets/ia/robo-pensando.webp?v=2" alt="" width="524" height="640" loading="lazy">
-          <img class="p-comemora" src="assets/ia/robo-comemora.webp?v=2" alt="" width="524" height="640" loading="lazy">
-        </div></div></div>
-        <span class="rl-hora" aria-hidden="true">22:14</span>
-        <span class="rl-pino" aria-hidden="true"></span>
-      </div>
-      <div class="fi-chat" aria-live="polite">
-        <p class="fi-quando"></p>
-        <p class="fi-msg c"></p>
-        <p class="fi-msg r"></p>
-        <p class="fi-tempo"></p>
+      <div class="fi-casa">
+        <p class="fi-balao" aria-live="polite"></p>
+        <button class="fi-jogo" type="button" aria-label="Jogar o Biel pro lado">
+          <span class="robo fi-robo" data-pose="oi"><span class="robo-flut"><span class="robo-incl">
+            <img class="p-oi" src="assets/ia/robo-oi.webp?v=2" alt="" width="524" height="640" loading="lazy">
+            <img class="p-pensando" src="assets/ia/robo-pensando.webp?v=2" alt="" width="524" height="640" loading="lazy">
+            <img class="p-comemora" src="assets/ia/robo-comemora.webp?v=2" alt="" width="524" height="640" loading="lazy">
+          </span></span></span>
+        </button>
+        <span class="fi-sombra" aria-hidden="true"></span>
       </div>
     </div>
-    <p class="fi-dica">Arraste o ponteiro do relógio 👆</p>
+    <p class="fi-dica">Arraste e solte com força 👆 · toque pra ele girar</p>
     <a class="btn btn-g" data-wa href="#"><svg class="i-wa" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg>Quero o Biel no meu negócio</a>
   </section>
 </main>
@@ -316,12 +308,12 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="js/dados.js?v=1214c"></script>
-<script src="js/demo.js?v=1214c"></script>
-<script src="js/main.js?v=1214c"></script>
-<script src="js/antes-depois.js?v=1214c"></script>
-<script src="js/final.js?v=1214c"></script>
-<script src="js/guia.js?v=1214c"></script>
-<script src="js/duvidas.js?v=1214c"></script>
+<script src="js/dados.js?v=1214k"></script>
+<script src="js/demo.js?v=1214k"></script>
+<script src="js/main.js?v=1214k"></script>
+<script src="js/antes-depois.js?v=1214k"></script>
+<script src="js/final.js?v=1214k"></script>
+<script src="js/guia.js?v=1214k"></script>
+<script src="js/duvidas.js?v=1214k"></script>
 </body>
 </html>

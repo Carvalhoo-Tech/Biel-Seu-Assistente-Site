@@ -164,36 +164,80 @@
     }, { rootMargin: "-30% 0px -30% 0px" }).observe(el.closest("section") || el.parentElement);
   }
   if (temGsap && !reduz) document.querySelectorAll(".demo-robo, .duv-corpo, .fi-robo").forEach((el) => seguirRobo(el));
+  /* trilha da abertura (14/12): Acha › Chama › Responde › Marca › Paga › Lembra › Volta. Cada passo acende junto
+     com a conversa do celular e o texto dele aparece embaixo (era a seção "O que a gente faz", tirada: "as
+     informações têm que estar lá em cima"). No celular ela vai pra baixo do aparelho, perto da conversa. */
+  const trilha = $(".ab-trilha"), trilhaTxt = $(".ab-trilha-txt");
+  trilha.innerHTML = TRILHA.map((p) => `<li><i></i>${p.t}</li>`).join("");
+  const passosTr = $$("li", trilha);
+  const passoTrilha = (n) => {
+    passosTr.forEach((li, i) => { li.classList.toggle("feito", i < n); li.classList.toggle("agora", i === n); });
+    const txt = TRILHA[Math.max(0, Math.min(n, TRILHA.length - 1))].d;
+    if (trilhaTxt.textContent === txt) return;
+    trilhaTxt.textContent = txt;
+    if (temGsap && !reduz) gsap.fromTo(trilhaTxt, { y: 6, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" });
+  };
+  passoTrilha(0);
+  const lugarTrilha = () => (celular() ? $(".ab-cel").after(trilha, trilhaTxt) : $(".ab-botoes").after(trilha, trilhaTxt));
+  lugarTrilha();
+  matchMedia("(max-width: 900px)").addEventListener("change", lugarTrilha);
+  // a conversa cresce: as mensagens mais antigas saem por cima (o chat não rola)
+  // (mede a soma das alturas, não o scrollHeight: a bolha entra com translateY e isso "transbordava" sem transbordar)
+  const altChat = () => [...abChat.children].reduce((s, e) => s + e.offsetHeight + 8, 6);
+  const caber = () => { while (altChat() > abChat.clientHeight && abChat.children.length > 1) abChat.firstElementChild.remove(); };
+  const fala = (html, eu) => { const b = bolha(abChat, html, eu); caber(); return b; };
+  const biel = async (html, ms = 1100) => { abPose("pensando"); const d = digitando(abChat); caber(); await esperar(ms); d.remove(); abPose("oi"); return fala(html); };
+  const virarDia = (txt) => { abChat.innerHTML = `<p class="dia">${txt}</p>`; };
   let abVisivel = true, abRodando = false;
   async function loopAbertura() {
     if (abRodando) return;
     abRodando = true;
     while (abVisivel) {
       abChat.innerHTML = "";
-      await esperar(500);
-      bolha(abChat, "Boa noite! Consigo marcar pro meu cachorro amanhã?", true);
+      passoTrilha(0); // acha (o site / Google)
+      await esperar(2400);
+      passoTrilha(1); // chama
+      fala("Boa noite! Consigo marcar pro meu cachorro amanhã?", true);
       await esperar(900);
-      abPose("pensando");
-      const d = digitando(abChat);
-      await esperar(1300);
-      d.remove();
-      abPose("oi");
-      bolha(abChat, "Boa noite! 🐾 Amanhã tenho estes horários:");
+      passoTrilha(2); // responde
+      await biel("Boa noite! 🐾 Amanhã tenho estes horários:", 1300);
       const o = opcoes(abChat, ["10h", "15h", "17h30"]);
+      caber();
       await esperar(1500);
+      passoTrilha(3); // marca
       o.children[0].classList.add("on");
       await esperar(500);
-      bolha(abChat, "10h", true);
-      await esperar(800);
-      abPose("pensando");
-      const d2 = digitando(abChat);
-      await esperar(1100);
-      d2.remove();
-      bolha(abChat, "Pronto! Amanhã às 10h <b>✓</b><br>Te lembro na véspera.");
+      fala("10h", true);
+      await esperar(700);
+      await biel("Pronto! Amanhã às 10h <b>✓</b>");
+      await esperar(1300);
+      passoTrilha(4); // paga (o sinal, quando o negócio cobra antes)
+      await biel('Pra garantir, o sinal é R$ 30 👇<span class="pix">Pix copia e cola</span>', 900);
+      await esperar(1700);
+      await biel("Recebi o Pix <b>✓</b> Tá confirmado!", 700);
       abPose("comemora");
-      await esperar(3000);
+      await esperar(2200);
+      if (!abVisivel) break;
+      passoTrilha(5); // lembra (na véspera)
+      virarDia("hoje · 18h");
       abPose("oi");
-      await esperar(1200);
+      await esperar(600);
+      await biel("Oi! Lembrete: amanhã às 10h 🐾 Confirma?", 900);
+      await esperar(1000);
+      fala("Confirmo ✓", true);
+      await esperar(1800);
+      if (!abVisivel) break;
+      passoTrilha(6); // volta (no ritmo de cada cliente)
+      virarDia("30 dias depois");
+      await esperar(600);
+      await biel("Oi! Já faz um mês da última visita 🐾 Quer marcar o retorno?", 1000);
+      await esperar(1100);
+      fala("Quero!", true);
+      abPose("comemora");
+      await esperar(2600);
+      abPose("oi");
+      passoTrilha(7); // tudo feito
+      await esperar(1400);
     }
     abRodando = false;
   }
@@ -488,7 +532,7 @@
     if (reduz) return;
     const suave = { ease: "power2.out", duration: 1.2 };
     gsap.from(".pl > span", { yPercent: 105, stagger: 0.18, ...suave, scrollTrigger: { trigger: ".problema", start: "top 72%" } });
-    gsap.from(".prob-hora", { opacity: 0, y: 24, ...suave, scrollTrigger: { trigger: ".problema", start: "top 72%" } });
+    gsap.from([".prob-topo", ".prob-dica"], { opacity: 0, y: 24, stagger: 0.15, ...suave, scrollTrigger: { trigger: ".problema", start: "top 72%" } });
     /* "A noite cai" (abertura → 22:14): descendo, um céu de noite cobre o fundo, o celular da abertura se afasta e o
        relógio gigante corre de 18:00 até 22:14 junto com a rolagem. Saindo do 22:14, o céu vai embora. */
     (() => {
@@ -498,13 +542,9 @@
       ceu.innerHTML = '<i class="ceu-estrelas"></i><i class="ceu-lua"></i>';
       $("main").prepend(ceu);
       const prob = $(".problema"), ab = $(".abertura");
-      const [hh, mm] = $$(".prob-hora span");
+      // os números e o relógio são do antes-depois.js (prob22): a rolagem só leva de 18:00 a 22:14 até a pessoa girar
       const rel = { m: 18 * 60 };
-      const pinta = () => {
-        const m = Math.round(rel.m);
-        hh.textContent = String(Math.floor(m / 60)).padStart(2, "0");
-        mm.textContent = String(m % 60).padStart(2, "0");
-      };
+      const pinta = () => window.prob22 && window.prob22.rolar(rel.m);
       // o texto troca pra claro junto com o CÉU (passou de meia opacidade), não com a rolagem crua: o céu vem com o
       // atraso do scrub e, trocando antes, ficava texto escuro em céu escuro (contraste 1,05:1) nas bordas
       let eraNoite = null;
@@ -514,7 +554,8 @@
           const t = this.progress(), noite = t > 0.175 && t < 0.925;
           if (noite === eraNoite) return;
           eraNoite = noite;
-          prob.classList.toggle("anoiteceu", noite);
+          if (window.prob22) window.prob22.ceu(noite); // o 22:14 só fica com texto claro se o relógio estiver de noite
+          else prob.classList.toggle("anoiteceu", noite);
           ab.classList.toggle("anoiteceu", noite);
         },
       })
@@ -545,10 +586,14 @@
         corCard = getComputedStyle(card).backgroundColor;
         copia = card.cloneNode(true);
         copia.classList.add("mg-copia");
+        // de dia (relógio do 22:14 girado pra uma hora clara) a cópia fica com as cores normais, não as da noite
+        copia.classList.toggle("mg-dia", !$(".problema").classList.contains("anoiteceu"));
         copia.style.width = card.offsetWidth + "px";
         copia.style.height = card.offsetHeight + "px";
         mg.replaceChildren(copia);
       };
+      // o antes-depois.js chama quando a hora do relógio muda (conversa e cores novas)
+      window.mergulhoRefaz = () => { if (copia) cor(); };
       const mistura = (t) => gsap.utils.interpolate(corCard, corVt, t);
       const desenha = (p) => {
         if (p <= 0 || p >= 1 || !copia) { mg.style.visibility = "hidden"; return; }
@@ -598,8 +643,7 @@
     linhaPassos();
     gsap.from(".faq details", { y: 20, opacity: 0, stagger: 0.08, ...suave, scrollTrigger: { trigger: ".faq", start: "top 82%" } });
     gsap.from([".fi-ante", ".fi-tit"], { y: 28, opacity: 0, stagger: 0.12, ...suave, scrollTrigger: { trigger: ".final", start: "top 75%" } });
-    gsap.from(".relogio", { scale: 0.9, opacity: 0, duration: 1.3, ease: "power2.out", scrollTrigger: { trigger: ".fi-palco", start: "top 80%" } });
-    gsap.from([".fi-chat", ".fi-dica", ".final .btn"], { y: 20, opacity: 0, stagger: 0.12, ...suave, delay: 0.3, scrollTrigger: { trigger: ".fi-palco", start: "top 80%" } });
+    gsap.from([".fi-dica", ".final .btn"], { y: 20, opacity: 0, stagger: 0.12, ...suave, delay: 0.3, scrollTrigger: { trigger: ".fi-palco", start: "top 80%" } });
     // abertura sai devagar (parallax leve do C gigante)
     gsap.to(".ab-c", { yPercent: 12, rotation: -8, ease: "none", scrollTrigger: { trigger: ".abertura", start: "top top", end: "bottom top", scrub: 1.4 } });
   }
@@ -723,7 +767,7 @@
     if (iniciou) return;
     iniciou = true;
     if (temGsap && !reduz) {
-      gsap.set([".selo", ".ab-sub", ".ab-botoes"], { y: 20, opacity: 0 });
+      gsap.set([".selo", ".ab-sub", ".ab-botoes", ".ab-trilha", ".ab-trilha-txt"], { y: 20, opacity: 0 });
       gsap.set(".ab-titulo .pal > span", { yPercent: 110 });
       gsap.set(".ab-cel .ap-cel", { y: 40, opacity: 0 });
       gsap.set(".ab-robo", { opacity: 0 });
@@ -757,7 +801,7 @@
         .to(".ab-c-ponto", { x: 0, opacity: 0.9, duration: 0.8 }, 1.2)
         .to(".selo", { y: 0, opacity: 1, duration: 0.8 }, 0.15)
         .to(".ab-titulo .pal > span", { yPercent: 0, stagger: 0.045, duration: 0.9 }, 0.25)
-        .to([".ab-sub", ".ab-botoes"], { y: 0, opacity: 1, stagger: 0.1, duration: 0.9 }, 0.8)
+        .to([".ab-sub", ".ab-botoes", ".ab-trilha", ".ab-trilha-txt"], { y: 0, opacity: 1, stagger: 0.1, duration: 0.9 }, 0.8)
         .to(".ab-cel .ap-cel", { y: 0, opacity: 1, duration: 1.1, ease: "power2.out" }, 0.6);
     }
     setTimeout(loopAbertura, reduz ? 0 : 1100);

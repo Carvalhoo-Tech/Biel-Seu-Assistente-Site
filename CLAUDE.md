@@ -86,6 +86,13 @@ e `../MODELO-SISTEMAS.md` (o que é o sistema, preços de referência).
      Cada card toca sozinho quando aparece. O "digitando…" fica por cima do lugar da resposta (fora do fluxo): se a
      altura mudar durante a rolagem, os links do menu param no lugar errado. REPROVADO: o celular com divisória
      arrastável ("não precisa ser celular, pode ser 2 cards").
+     **Relógio no 22:14 (14/12, pedido do Gabriel: o relógio do final "tá repetido", juntar aqui):** relógio pequeno de
+     24 h ao lado dos números (`.mini-rel`, lua de noite / sol de dia no meio). Girar (arrastar ou setas) muda os números
+     gigantes, o título ("O cliente chama às 10h."), o céu (`.ceu-dia` cobre as estrelas de dia, `.ceu-sol` luz lilás no
+     amanhecer/entardecer; o texto só fica claro se for noite no relógio) e a conversa dos 2 cards (`HORAS_CLIENTE` no
+     `dados.js`, uma por faixa do dia, Studio da Ju). Os cards só trocam quando a pessoa para de girar (350 ms). A
+     rolagem ainda leva de 18:00 a 22:14 até a pessoa mexer (`window.prob22` faz a ponte com o main.js). A cópia do
+     card no "mergulho" é refeita com a conversa e as cores da hora (`window.mergulhoRefaz`, `.mg-dia`).
   3. Vitrine (`#pra-quem`, tela cheia): 3 universos = 3 moldes; troca em ONDA (12/12, no lugar do círculo): a cor entra
      pelo lado do gesto com a borda curva que achata no fim, crista clara (`.vt-crista`, cor `de`) na frente e o fundo do
      universo (`.vt-cobre`) 0,13 s atrás; A/B no celular 4x lento: onda 55,2 fps × círculo 55,6 (empate). Cena
@@ -98,16 +105,15 @@ e `../MODELO-SISTEMAS.md` (o que é o sistema, preços de referência).
 - **Passagens (12/12, só computador):** o conteúdo da seção que sai sobe, encolhe .96 e esmaece até .55 enquanto a
   próxima chega (skill componentes 19). Títulos `.sec-tit` sobem palavra por palavra de trás de uma máscara
   (no celular sobem inteiros: palavra por palavra custava ~1,5 fps no celular lento).
-- **Final (12/12, `js/final.js`): relógio de 24 h** com o mascote no meio: "O cliente chama a qualquer hora." /
-  "Escolhe uma. *Eu respondo.*". A pessoa arrasta o ponteiro (ou setas do teclado), chega a mensagem de um cliente
-  daquela faixa do dia (madrugada, almoço, noite…) e o robô responde ("respondido em 3 s · ninguém precisou acordar").
-  Sozinho, o ponteiro gira sem parar (12/12, pedido do Gabriel; volta de 24 h em 30 s: "a linha pode passar mais rápido"; mais rápido a faixa do almoço não dá tempo de ler), trocando a conversa a cada
-  faixa do dia; parado fora da tela; arrastou → espera 4 s e volta a girar.
-  **A seção acompanha a hora (12/12, pedido do Gabriel):** de noite (~21h–5h) o fundo escurece com estrelas e o texto
-  troca pras cores escuras (`.anoiteceu`); amanhecer (~6h40) e entardecer (~19h20) ganham luz lilás embaixo; de dia,
-  fundo normal. Só opacidade de 2 camadas (`.fi-noite`, `.fi-sol`, criadas no `final.js`). Céu do relógio: estrelas de noite, luz de dia. Conversas de exemplo.
-  REPROVADO: linhas que entortam com o mouse (era cópia do rodapé da feltecsolutions.com.br; "não era pra ter copiado,
-  invente outra coisa") e o mascote arrastável.
+- **Final (14/12, `js/final.js`): o robô que a pessoa JOGA** ("um robô que você pode girar, jogar pro lado"):
+  "Último teste: pode me jogar pro lado." / "Eu sempre volto. *E respondo.*". Arrasta e solta com força: ele sai
+  rodando, quica nas bordas da seção (um pouco de gravidade), fica tonto ("Ui… 😵‍💫", pose pensando) e volta voando
+  pro lugar comemorando, com uma frase de `FALAS_VOLTA` no balão ("Viu? Eu sempre volto. 😄"). Toque rápido: dá um
+  giro ("Weee!"). Teclado: Enter/Espaço joga. Sem animação (reduced motion): toque só troca a pose e ele fala.
+  Só transform no `.fi-jogo`; o `.fi-robo` dentro é do "chegar voando". Ideia futura: girar 360° de verdade com vídeo
+  do Kling (frente/lado/costas no arrastar), se o Gabriel quiser.
+  O relógio de 24 h que ficava aqui (12/12) foi pro 22:14. REPROVADO antes: linhas que entortam com o mouse (cópia da
+  feltecsolutions.com.br). O "mascote arrastável" reprovado em 12/12 foi pedido de volta em 14/12, agora como jogar.
 - **Robô em todo lugar (12/12), um por vez:**
   - **Chegada do Biel (12/12), em toda seção com robô:** ele chega voando do lado direito num arco baixo e pousa;
     quando a seção sai da faixa do meio da tela (descendo OU subindo) ele sai voando, e volta quando ela reaparece.
@@ -129,6 +135,9 @@ e `../MODELO-SISTEMAS.md` (o que é o sistema, preços de referência).
     REPROVADO: resposta no visor (tampava a cara). No celular a resposta abre embaixo e ele só reage.
 - REPROVADO (12/12): "o site inteiro é o robô" (cabeça = abertura, peito = painel…), protótipo feito e apagado.
   "Não gostei, deixe o nosso mesmo."
+- Desempenho 14/12 (celular 4x lento, `auditoria-desempenho.js mob`, 2 medidas cada): antes das mudanças do dia
+  19–37 ms por quadro na rolagem, depois 29–44 ms; zero 404. A medida varia muito de uma vez pra outra nesta máquina
+  (não deu pra afirmar piora nem melhora); o 59,8 fps de 12/12 não se repetiu nem na versão antiga.
 - Conferido em 12/12 (depois da demo): auditoria-menu sem ✘ (1280×576, 1440×900, 375×812, 375×667),
   varredura sem tela vazia, celular 4x lento a 59,8 fps (pior quadro 33 ms), 514 KB, zero 404.
   A auditoria do menu não mede `.demo-lado` (display: contents): medir a demo com o fim de `.demo-acoes`. A auditoria-contraste acusa
@@ -201,6 +210,28 @@ e `../MODELO-SISTEMAS.md` (o que é o sistema, preços de referência).
   Na reunião ele entende o negócio e configura. Continua sem preço no site. Assinatura direto no site
   (e a cliente configurando sozinha) fica pra quando tiver muitos clientes.
 
+- **O QUE A GENTE FAZ = "a porta da frente" (14/12, decisão do Gabriel):** a empresa organiza o caminho do cliente
+  até o negócio: achar (site/Google) → chamar no WhatsApp → ser respondido → marcar → pagar o sinal (Pix do Mercado
+  Pago; a gente só liga, não é sistema de pagamento) → ser lembrado. **Pra dentro não é com a gente:** estoque, nota
+  fiscal, contabilidade, loja com carrinho e frete, app pra baixar, plataforma sob medida. Tipos de site que fazemos:
+  do negócio, cardápio digital, vitrine de loja, portfólio. Cliente com iFood/BeeFood: site vitrine, botão leva pra lá.
+  Explicação pro sócio: "vitrine + recepcionista; ninguém pede pra recepcionista fazer o estoque".
+  Isso é decisão INTERNA (pra saber o que recusar), não vai pro site como lista do que não fazemos.
+  **No site, tudo na ABERTURA (14/12):** trilha embaixo dos botões, "Acha › Chama › Responde › Marca › Paga › Lembra ›
+  Volta" (`TRILHA` no `dados.js`, cada passo com texto), e embaixo dela o TEXTO do passo aceso (`.ab-trilha-txt`, ex.:
+  "Cobra o sinal ou a mensalidade por Pix, só se você quiser."). Acende junto com a conversa do celular: "Acha" (2,4 s,
+  chat vazio) → cliente chama → Biel responde com horários → marca 10h → sinal R$ 30 com "Pix copia e cola" → "Recebi
+  o Pix ✓" → aviso "hoje · 18h" + lembrete → aviso "30 dias depois" + "Quer marcar o retorno?". No celular a trilha
+  fica embaixo do aparelho (4 + 3). Em 1280×576 cabe com a trilha numa linha (tracinhos curtos, texto até 64ch).
+  As mensagens antigas do chat saem por cima (`caber()` soma as alturas: o scrollHeight contava o translateY da bolha
+  entrando e apagava tudo). "Volta" = o Biel chama de novo no ritmo que a dona marca no cliente (15 em 15 dias...).
+  REPROVADOS (14/12): seção separada "O que a gente faz" / "O cliente chega. E volta." com card e porta ("isso tem que
+  sair, não deve existir; jogar as informações lá em cima") e o link "O que faz" no menu; card "Da porta pra dentro ·
+  é com você" e a pergunta "Você faz estoque?" ("parece que a gente não tem capacidade"). Sinal nunca como
+  obrigatório: nem todo negócio cobra antes.
+- **Nome da empresa vai mudar (14/12):** o Gabriel vai chamar um sócio (50/50) e quer um nome que não seja o apelido
+  dele. **Biel continua como nome do robô/assistente.** Ideias dadas (nenhuma escolhida): Sempre Aberto (minha
+  preferida), Chamou, Plantão, Balcão, Fila Zero, Recado. Conferir domínio, @ e INPI antes.
 - **"A noite cai" (12/12, abertura → 22:14; escolhido entre 4 efeitos de rolagem):** descendo, um céu de noite
   (`.ceu`, fixo atrás do conteúdo, com estrelas e lua) aparece com a rolagem (scrub), o celular da abertura se
   afasta e o relógio gigante corre de 18:00 até 22:14; abertura e 22:14 ganham as cores do tema escuro (`.anoiteceu`)
@@ -249,3 +280,7 @@ e `../MODELO-SISTEMAS.md` (o que é o sistema, preços de referência).
   nicho (`/veterinarios`, `/advogados`), "Teste você mesmo" apontando pro robô da Carvalho Tech.
 - [ ] Conferir domínio, Instagram e INPI de "Carvalho Tech" e INPI de "Biel".
 - [ ] `rascunhos/` fica fora do git quando o repositório do site for criado.
+- [ ] **Portfólio para estudante (ideia, 14/12, ainda não decidido):** Gabriel quer oferecer site de portfólio pra
+  estudante (design, arquitetura, programação, foto). Pode ficar no próprio site, sem página separada. Opções:
+  (1) uma linha no pacote Site ("ou portfólio dos seus trabalhos, também pra estudantes"), (2) uma pergunta nas
+  Dúvidas, (3) um 4º pacote "Portfólio" (risco de confundir o dono de negócio). Recomendação: 1 + 2.

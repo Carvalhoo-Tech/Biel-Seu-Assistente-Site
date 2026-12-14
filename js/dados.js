@@ -151,6 +151,35 @@ const NICHOS = [
   },
 ];
 
+// "O que a gente faz" (14/12): o caminho do cliente, do primeiro oi até ele voltar. Só o que a gente FAZ
+// (o card "Da porta pra dentro", com o que não fazemos, foi tirado: "parece que a gente não tem capacidade").
+// trilha da abertura (14/12): o caminho do cliente, do primeiro oi até ele voltar. Cada passo acende junto com a
+// conversa do celular e mostra o texto embaixo. Só o que a gente FAZ (nada de lista do que não fazemos).
+const TRILHA = [
+  { t: "Acha", d: "Te acha no Google e no seu site: do negócio, cardápio, vitrine ou portfólio." },
+  { t: "Chama", d: "O cliente chama no WhatsApp, às 22h ou no domingo." },
+  { t: "Responde", d: "O Biel responde na hora, do jeito que a gente combinou com você." },
+  { t: "Marca", d: "Marca horário, visita ou orçamento direto no seu painel." },
+  { t: "Paga", d: "Cobra o sinal ou a mensalidade por Pix, só se você quiser." },
+  { t: "Lembra", d: "Lembra o cliente na véspera. Ninguém esquece." },
+  { t: "Volta", d: "Chama de novo no ritmo de cada cliente: uma de 15 em 15 dias, outra toda semana." },
+];
+
+// 22:14 com relógio (14/12): a pessoa gira o relógio e os 2 cards (antes/depois) trocam pra conversa daquela hora.
+// ate = até que minuto do dia vale a faixa. c = cliente, r = Biel, c2/r2 = a marcação. Conversas de EXEMPLO.
+const HORAS_CLIENTE = [
+  { ate: 5 * 60, nome: "madrugada", c: "Oi, vocês atendem sábado?", r: "Atendo sim! 🙂 Sábado tenho 9h e 11h.", c2: "9h", r2: "Marcado! Sábado às 9h <b>✓</b> Te lembro na véspera." },
+  { ate: 9 * 60, nome: "cedinho", c: "Dá pra remarcar meu horário de hoje?", r: "Claro! Hoje tenho 15h ou 17h.", c2: "17h", r2: "Remarcado pra hoje às 17h <b>✓</b>" },
+  { ate: 12 * 60, nome: "manhã", c: "Qual o valor do pé e mão?", r: "Pé e mão sai R$ 60 🙂 Quer deixar um horário?", c2: "Quero, amanhã cedo", r2: "Amanhã às 9h <b>✓</b> Tá marcado!" },
+  { ate: 14 * 60, nome: "almoço", c: "Tô no almoço, consigo marcar rapidinho?", r: "Consegue! Amanhã 10h ou 14h?", c2: "14h", r2: "Marcado! Amanhã às 14h <b>✓</b>" },
+  { ate: 18 * 60, nome: "tarde", c: "Vocês fazem alongamento em gel?", r: "Faço sim! 💅 Sexta tenho 15h e 17h.", c2: "15h", r2: "Sexta às 15h <b>✓</b> Tá marcado!" },
+  { ate: 21 * 60, nome: "fim do dia", c: "Saí do trabalho agora, ainda dá pra hoje?", r: "Hoje lotou 😕 Amanhã às 8h tem vaga.", c2: "Pode ser", r2: "Marcado! Amanhã às 8h <b>✓</b>" },
+  { ate: 24 * 60, nome: "noite", c: "Boa noite! Tem horário amanhã pra pé e mão?", r: "Boa noite! 🙂 Amanhã tenho 10h, 14h e 16h.", c2: "14h", r2: "Marcado! Amanhã às 14h <b>✓</b> Te lembro na véspera." },
+];
+
+// final (14/12): o robô que a pessoa joga pro lado e volta. Frases quando ele volta.
+const FALAS_VOLTA = ["Viu? Eu sempre volto. 😄", "Ufa! Voltei. Com o seu cliente é igual.", "Pode jogar de novo, eu aguento 💪", "Tonto, mas de volta pro trabalho 🤖"];
+
 const PACOTES = [
   { nome: "Site interativo", cena: "site", desc: "Um site que se mexe, com a sua cara, no computador e no celular. Pagou, é seu.", preco: "pagamento único", itens: ["Feito do zero, sem modelo pronto", "Leva pro WhatsApp com mensagem pronta", "Aparece no Google"], msg: "Oi, Gabriel! Quero saber do pacote Site." },
   { nome: "Assistente Biel", cena: "biel", desc: "O Biel no seu WhatsApp + painel com login. Responde, marca, lembra e guarda a ficha.", preco: "implantação + mensalidade", itens: ["WhatsApp oficial, sem risco de bloqueio", "Agenda, contatos e lembretes automáticos", "Eu configuro tudo e te dou suporte"], destaque: true, msg: "Oi, Gabriel! Quero saber do assistente Biel." },

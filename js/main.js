@@ -320,13 +320,19 @@
     // "pago ✓" só quando o Mercado Pago avisa (texto honesto); "saiu pra entrega" quem toca é a loja, o Biel avisa o cliente.
     pedidos() {
       const l = (n, s, chip, cls = "", lcls = "") => `<div class="mn-l ${lcls}"><span>${n}<br><small>${s}</small></span><span></span><span class="chip ${cls}">${chip}</span></div>`;
-      const item = (n, p, cls = "") => mcL(n, p, '<b class="pd-mais">+</b>', cls);
+      // foto do produto (recorte em assets/ia/loja-*.webp); sem a foto, fica o emoji no quadrinho
+      const foto = (id, emo) => `<span class="lj-foto" data-emo="${emo}"><img src="assets/ia/loja-${id}.webp" alt="" decoding="async" onerror="this.remove()"></span>`;
+      const item = (id, emo, n, d, p, cls = "") => `<div class="lj-item ${cls}">${foto(id, emo)}<span class="lj-txt"><b>${n}</b><small>${d}</small><em>${p}</em></span><i class="lj-mais">+</i></div>`;
       return montarCena({
         menu: ["hoje", "pedidos", "cardapio", "clientes"], ativo: "pedidos", titulo: "Pedidos de hoje",
-        corpo: `<div class="mn">${l("#21 · Ana", "2 X-bacon + refri · R$ 58", "entregue ✓", "cheio")}${l("#22 · Bruno", "X-salada · R$ 22", "na cozinha")}${l("#23 · Carla", "Açaí 500 ml · R$ 28 · Pix", "pago ✓", "cheio pd-alvo", "pd-nova")}${l("#24 · Diego", "X-bacon · R$ 26 · cartão", "pago ✓", "cheio")}</div>`,
-        celApp: `<div class="mc-top"><span class="pd-logo">Z</span>Lanchonete do Zé</div><b class="mc-tit">Cardápio</b>
-          <div class="mc-lista">${item("X-bacon", "R$ 26")}${item("Açaí 500 ml", "R$ 28", "pd-item")}${item("X-salada", "R$ 22")}${item("Refri lata", "R$ 6")}</div>
-          <div class="pd-sacola"><span>Sacola<small>1 item · R$ 28</small></span><b class="pd-pagar">Pagar</b></div>`,
+        // o #23 fica sempre na lista (sumir deixava um buraco): chega "aguardando Pix", vira "pago ✓" e "saiu pra entrega"
+        corpo: `<div class="mn">${l("#21 · Ana", "2 X-bacon + refri · R$ 58", "entregue ✓", "cheio")}${l("#22 · Bruno", "X-salada · R$ 22", "na cozinha")}${l("#23 · Carla", "Açaí 500 ml · R$ 28 · Pix", "aguardando Pix", "pd-alvo", "pd-nova")}${l("#24 · Diego", "X-bacon · R$ 26 · cartão", "pago ✓", "cheio")}</div>`,
+        // celular = o site da loja que o CLIENTE vê (exemplo inventado), com cara de app de delivery
+        celApp: `<div class="lj-capa">${foto("xbacon", "🍔")}<span class="lj-logo">Zé</span></div>
+          <b class="lj-nome">Lanchonete do Zé</b><small class="lj-info"><i></i>aberto · 30–40 min</small>
+          <div class="lj-cats"><span class="on">Lanches</span><span>Açaí</span><span>Bebidas</span></div>
+          <div class="lj-lista">${item("xbacon", "🍔", "X-bacon", "brioche, bacon e cheddar", "R$ 26")}${item("acai", "🍇", "Açaí 500 ml", "granola, banana e leite ninho", "R$ 28", "pd-item")}${item("refri", "🥤", "Refri lata", "350 ml, bem gelado", "R$ 6")}</div>
+          <div class="pd-sacola"><span class="pd-qtd">1</span><span>Ver sacola<small>R$ 28</small></span><b class="pd-pagar">Pagar com Pix</b></div>`,
       });
     },
   };
@@ -354,18 +360,20 @@
         .to(card, { opacity: 0, duration: 0.4 }, 5.6)
         .set(card, { x: 0 }).to(card, { opacity: 1, duration: 0.3 });
     } else if (tipo === "pedidos") {
-      // o cliente põe o açaí na sacola e paga → o pedido #23 cai pago no painel → a loja despacha e o Biel avisa
-      const item = $(".pd-item", cenaEl), mais = $(".pd-item .pd-mais", cenaEl), sacola = $(".pd-sacola", cenaEl),
+      // o cliente põe o açaí na sacola e paga → o #23 vira "pago ✓" no painel → a loja despacha e o Biel avisa
+      const item = $(".pd-item", cenaEl), mais = $(".pd-item .lj-mais", cenaEl), sacola = $(".pd-sacola", cenaEl),
         pagar = $(".pd-pagar", cenaEl), nova = $(".pd-nova", cenaEl), chip = $(".pd-alvo", cenaEl);
-      tl.call(() => { item.classList.remove("on"); pagar.textContent = "Pagar"; chip.textContent = "pago ✓"; })
-        .set(sacola, { yPercent: 130, opacity: 0 }).set(nova, { opacity: 0, y: -8 })
+      const estado = (txt, cheio) => { chip.textContent = txt; chip.classList.toggle("cheio", cheio); };
+      tl.call(() => { item.classList.remove("on"); pagar.textContent = "Pagar com Pix"; sacola.classList.remove("pago"); estado("aguardando Pix", false); nova.classList.remove("on"); })
+        .set(sacola, { yPercent: 140, opacity: 0 })
         .to(mais, { scale: 1.35, duration: 0.18, yoyo: true, repeat: 1 }, 0.8)
         .call(() => item.classList.add("on"), null, 0.9)
         .to(sacola, { yPercent: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 1)
-        .to(pagar, { scale: 1.12, duration: 0.18, yoyo: true, repeat: 1 }, 1.9)
-        .call(() => { pagar.textContent = "Pago ✓"; }, null, 2.2)
-        .to(nova, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 2.5)
-        .call(() => { chip.textContent = "saiu pra entrega 🛵"; }, null, 4.4)
+        .to(pagar, { scale: 1.1, duration: 0.18, yoyo: true, repeat: 1 }, 2)
+        .call(() => { pagar.textContent = "Pago ✓"; sacola.classList.add("pago"); }, null, 2.3)
+        .call(() => { estado("pago ✓", true); nova.classList.add("on"); }, null, 2.6)
+        .fromTo(chip, { scale: 0.8 }, { scale: 1, duration: 0.4, ease: "back.out(2)" }, 2.6)
+        .call(() => estado("saiu pra entrega 🛵", true), null, 4.4)
         .fromTo(chip, { scale: 0.8 }, { scale: 1, duration: 0.4, ease: "back.out(2)" }, 4.4)
         .to({}, { duration: 0.1 }, 6.5);
     } else {

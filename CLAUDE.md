@@ -156,7 +156,13 @@ e `../MODELO-SISTEMAS.md` (o que é o sistema, preços de referência).
   troca o app inteiro do celular). Loop: açaí vai pra sacola → Pagar → "Pago ✓" → o #23 cai no painel "pago ✓" →
   "saiu pra entrega 🛵". Texto honesto: pago só quando o Mercado Pago avisa; "saiu pra entrega" quem toca é a loja e o
   Biel avisa o cliente. **ATENÇÃO:** loja/cardápio com pagamento no site e a tela de pedidos AINDA NÃO EXISTEM no
-  sistema; vender só sabendo que precisa construir (escolhido entre 4º universo, pacote e dúvida). Flutuantes
+  sistema; vender só sabendo que precisa construir (escolhido entre 4º universo, pacote e dúvida). Celular REALISTA (14/12, "é o cliente, tem que ser
+  bonito, do lanche, do copo de açaí"): cara de app de delivery (capa com o lanche, logo "Zé", aberto · 30–40 min,
+  categorias, cards com FOTO do produto, sacola flutuante "Ver sacola · Pagar com Pix"). Fotos `assets/ia/loja-{xbacon,
+  acai,refri}.webp` (recorte, fundo verde); sem a foto aparece o emoji no quadrinho. X-bacon e açaí feitos (Gemini, 14/12; o fundo veio verde escuro
+  e não #00FF00: pão de baixo ficou esverdeado e foi corrigido no recorte; no açaí o copo transparente mostrava o
+  verde, ficaram manchas cinza que não aparecem no tamanho do card). **Pendente: `loja-refri`.** No notebook o #23 nunca some (o
+  buraco ficava feio): "aguardando Pix" → "pago ✓" → "saiu pra entrega 🛵". Flutuantes
   `float-sacola.webp` (camada 1, esquerda) e `float-moto.webp` (camada 2, direita), Gemini, recortados em 14/12.
 - **Telas da vitrine = telas do painel** (12/12): topo com logo + "Biel" à esquerda e o nome
   da tela à direita (Agenda da semana / Contatos / Contratos); descrições falam "no seu painel".

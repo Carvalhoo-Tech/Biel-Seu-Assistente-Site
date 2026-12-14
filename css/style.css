@@ -378,12 +378,35 @@ main { position: relative; z-index: 0; }
 .vt-app .mc-bar { padding: 12px 0 30px; }
 .vt-app .mc-bar i { width: 34px; height: 34px; border-radius: 10px; }
 /* universo "vende pelo site": cardápio da loja no celular (o que o cliente vê) */
-.pd-logo { width: 23px; height: 23px; border-radius: 7px; display: grid; place-items: center; background: var(--cor); color: var(--sobre-cor); font-size: 12px; font-weight: 800; }
-.pd-mais { width: 22px; height: 22px; border-radius: 99px; display: grid; place-items: center; box-shadow: inset 0 0 0 1.4px var(--cor); color: var(--cor); font-weight: 800; line-height: 1; flex: none; }
-.mc-l.on .pd-mais { background: var(--sobre-cor); color: var(--cor); box-shadow: none; }
-.pd-sacola { margin: auto -12px 0; padding: 12px 14px 30px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--borda); font-weight: 700; background: var(--superficie); }
-.pd-sacola small { display: block; font-weight: 400; color: var(--suave); font-size: 12px; }
-.pd-pagar { padding: 7px 14px; border-radius: 99px; background: var(--cor); color: var(--sobre-cor); font-size: 13px; white-space: nowrap; }
+.vt-app:has(.lj-capa) { padding-top: 26px; }
+.lj-capa { position: relative; height: 92px; margin: 0 -12px; background: radial-gradient(120% 140% at 80% 30%, color-mix(in srgb, var(--cor) 55%, #fff), var(--cor)); overflow: hidden; }
+.lj-capa .lj-foto { position: absolute; right: -6px; bottom: -14px; width: 118px; height: 118px; background: none; font-size: 64px; }
+.lj-logo { position: absolute; left: 12px; bottom: 10px; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--superficie); color: var(--cor); font-weight: 800; font-size: 14px; box-shadow: 0 4px 12px rgba(15, 26, 46, .18); }
+.lj-nome { font-size: 16.5px; letter-spacing: -.02em; margin-top: 10px; }
+.lj-info { display: flex; align-items: center; gap: 5px; color: var(--suave); font-size: 11.5px; margin-top: 2px; }
+.lj-info i { width: 6px; height: 6px; border-radius: 9px; background: var(--cor); }
+.lj-cats { display: flex; gap: 6px; margin: 10px 0 8px; }
+.lj-cats span { font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--borda); color: var(--suave); }
+.lj-cats .on { background: var(--texto); color: var(--superficie); box-shadow: none; }
+.lj-lista { display: flex; flex-direction: column; gap: 7px; }
+.lj-item { position: relative; display: flex; align-items: center; gap: 10px; padding: 7px; border-radius: 14px; background: color-mix(in srgb, var(--texto) 4%, transparent); transition: box-shadow .3s, background .3s; }
+.lj-item.on { background: color-mix(in srgb, var(--cor) 14%, transparent); box-shadow: inset 0 0 0 1.5px var(--cor); }
+.lj-foto { position: relative; flex: none; width: 56px; height: 56px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--cor) 16%, var(--superficie)); font-size: 30px; line-height: 1; }
+.lj-foto::before { content: attr(data-emo); }
+.lj-foto img { position: absolute; inset: 4%; width: 92%; height: 92%; object-fit: contain; filter: drop-shadow(0 4px 5px rgba(15, 26, 46, .22)); }
+.lj-foto:has(img)::before { content: none; }
+.lj-txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 13px; }
+.lj-txt small { color: var(--suave); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lj-txt em { font-style: normal; font-weight: 700; font-size: 12.5px; margin-top: 2px; }
+.lj-mais { position: absolute; right: 8px; bottom: 8px; width: 22px; height: 22px; border-radius: 99px; display: grid; place-items: center; background: var(--cor); color: var(--sobre-cor); font-style: normal; font-weight: 800; line-height: 1; }
+.pd-sacola { margin: auto 0 22px; padding: 7px 7px 7px 8px; display: flex; align-items: center; gap: 8px; border-radius: 99px; background: var(--texto); color: var(--superficie); font-weight: 700; font-size: 12.5px; box-shadow: 0 8px 18px rgba(15, 26, 46, .25); }
+.pd-sacola > span:nth-child(2) { flex: 1; }
+.pd-sacola small { display: block; font-weight: 400; opacity: .7; font-size: 11px; }
+.pd-qtd { width: 22px; height: 22px; border-radius: 99px; display: grid; place-items: center; background: var(--cor); color: var(--sobre-cor); font-size: 11.5px; }
+.pd-pagar { padding: 7px 11px; border-radius: 99px; background: var(--cor); color: var(--sobre-cor); font-size: 11.5px; white-space: nowrap; }
+.pd-sacola.pago .pd-pagar { background: var(--superficie); color: var(--texto); }
+.vt-note .pd-nova { transition: background .4s; border-radius: 8px; }
+.vt-note .pd-nova.on { background: color-mix(in srgb, var(--cor) 12%, transparent); }
 .vt-app .mc-bar svg { width: 19px; height: 19px; }
 /* notebook: tela do painel com moldura e menu lateral */
 .tela-corpo { display: grid; grid-template-columns: 42px minmax(0, 1fr); }
@@ -785,10 +808,17 @@ main { position: relative; z-index: 0; }
   .vt-app .chip { font-size: 8px; padding: 2px 5px; }
   .vt-app .mc-bar { padding: 7px 0 18px; }
   .vt-app .mc-bar i { width: 24px; height: 24px; } .vt-app .mc-bar svg { width: 14px; height: 14px; }
-  .pd-logo { width: 17px; height: 17px; font-size: 9px; border-radius: 5px; }
-  .pd-mais { width: 16px; height: 16px; font-size: 10px; }
-  .pd-sacola { margin: auto -8px 0; padding: 7px 8px 18px; font-size: 10px; } .pd-sacola small { font-size: 8.5px; }
-  .pd-pagar { padding: 4px 8px; font-size: 9px; }
+  .vt-app:has(.lj-capa) { padding-top: 18px; }
+  .lj-capa { height: 54px; margin: 0 -8px; } .lj-capa .lj-foto { width: 70px; height: 70px; font-size: 38px; bottom: -8px; }
+  .lj-logo { width: 24px; height: 24px; font-size: 9px; border-radius: 7px; left: 8px; bottom: 6px; }
+  .lj-nome { font-size: 11px; margin-top: 6px; } .lj-info { font-size: 8px; } .lj-cats { display: none; }
+  .lj-lista { gap: 4px; margin-top: 6px; } .lj-item { gap: 6px; padding: 4px; border-radius: 9px; }
+  .lj-item:nth-child(3) { display: none; }
+  .lj-foto { width: 32px; height: 32px; border-radius: 7px; font-size: 18px; }
+  .lj-txt { font-size: 9.5px; } .lj-txt small { font-size: 7.5px; } .lj-txt em { font-size: 9px; }
+  .lj-mais { width: 14px; height: 14px; font-size: 9px; right: 5px; bottom: 5px; }
+  .pd-sacola { margin-bottom: 14px; padding: 4px; gap: 4px; font-size: 8.5px; } .pd-sacola small { font-size: 7.5px; }
+  .pd-qtd { width: 14px; height: 14px; font-size: 8px; } .pd-pagar { padding: 4px 6px; font-size: 8px; }
   .mc-lista .mc-l:nth-child(4) { display: none; }
   .vt-note .tela-corpo { grid-template-columns: minmax(0, 1fr); } .vt-note .side { display: none; }
   .vt-note .tela-bar { padding: 8px 10px; } .vt-note .tela-bar small { display: none; }

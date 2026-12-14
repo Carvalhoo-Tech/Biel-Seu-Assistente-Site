@@ -14,7 +14,7 @@ const MARCA = {
   msgPadrao: "Oi, Gabriel! Vi o site do Biel e quero entender como funciona pro meu negócio.",
 };
 
-// Os 3 moldes = os 3 universos da vitrine. Cores: fundo do slide e cor de destaque, por tema.
+// Os 4 moldes = os 4 universos da vitrine. Cores: fundo do slide e cor de destaque, por tema.
 const MOLDES = [
   {
     id: "horario",
@@ -71,6 +71,26 @@ const MOLDES = [
       claro: { de: "#D3EEFB", para: "#F3EFE7", destaque: "#0B6FAE" },
     },
     msg: "Oi, Gabriel! Eu recebo mensalidade/aluguel e quero ver como o Biel lembraria meus clientes.",
+  },
+  {
+    // 14/12 (pedido do Gabriel): cardápio digital e loja com compra dentro do site. Pagamento pelo Mercado Pago
+    // (Pix/cartão): só fica "pago" quando o Mercado Pago avisa. Notebook = painel de pedidos; celular = o cardápio.
+    id: "pedido",
+    rotulo: "VENDE PELO SITE",
+    pergunta: "Você vende pelo site?",
+    palavra: "PEDIDO",
+    desc: "Cardápio ou loja no seu site: o cliente escolhe, paga por Pix ou cartão e o pedido cai pago no seu painel. Saiu pra entrega? O Biel avisa o cliente sozinho.",
+    nichos: ["Lanchonete", "Pizzaria", "Doceria", "Açaí", "Loja de roupa", "Presentes"],
+    cena: "pedidos",
+    flutuantes: [
+      { src: "assets/ia/float-sacola.webp", camada: 1, x: 3, y: -52, w: 13, r: -8 },
+      { src: "assets/ia/float-moto.webp", camada: 2, x: 78, y: -42, w: 15, r: 4 },
+    ],
+    cores: {
+      escuro: { de: "#3B2A7A", para: "#0F1A2E", destaque: "#C4B5FD" },
+      claro: { de: "#ECE3FF", para: "#F3EFE7", destaque: "#6B4FD6" },
+    },
+    msg: "Oi, Gabriel! Quero vender pelo site (cardápio ou loja) e ver como o Biel cuidaria dos pedidos.",
   },
 ];
 

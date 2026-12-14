@@ -93,7 +93,7 @@ e `../MODELO-SISTEMAS.md` (o que é o sistema, preços de referência).
      `dados.js`, uma por faixa do dia, Studio da Ju). Os cards só trocam quando a pessoa para de girar (350 ms). A
      rolagem ainda leva de 18:00 a 22:14 até a pessoa mexer (`window.prob22` faz a ponte com o main.js). A cópia do
      card no "mergulho" é refeita com a conversa e as cores da hora (`window.mergulhoRefaz`, `.mg-dia`).
-  3. Vitrine (`#pra-quem`, tela cheia): 3 universos = 3 moldes; troca em ONDA (12/12, no lugar do círculo): a cor entra
+  3. Vitrine (`#pra-quem`, tela cheia): 4 universos = 4 moldes (o 4º, "Vende pelo site?", entrou em 14/12); troca em ONDA (12/12, no lugar do círculo): a cor entra
      pelo lado do gesto com a borda curva que achata no fim, crista clara (`.vt-crista`, cor `de`) na frente e o fundo do
      universo (`.vt-cobre`) 0,13 s atrás; A/B no celular 4x lento: onda 55,2 fps × círculo 55,6 (empate). Cena
      girando, pergunta letra por letra (palavra nunca quebra), palavra gigante vazada; cada cena
@@ -149,6 +149,15 @@ e `../MODELO-SISTEMAS.md` (o que é o sistema, preços de referência).
   Assistência técnica): o Biel marca reunião/visita/avaliação (`encontro`, `quando` em `NICHOS`), o cartão cai em
   "Marcado" e o botão extra é o lembrete da VÉSPERA (não mais "cobrar quem sumiu" sobre um orçamento). No celular
   some a coluna Proposta (nunca a Marcado). Preço só em serviço de tabela (ex.: pé e mão R$ 60 no 22:14).
+- **4º universo "Vende pelo site?" (14/12, pedido do Gabriel: "cardápio, comprar dentro do site, coloque que nós
+  faz também"):** palavra PEDIDO, cor lavanda (`#3B2A7A`/`#C4B5FD` escuro, `#ECE3FF`/`#6B4FD6` claro). Nichos:
+  Lanchonete, Pizzaria, Doceria, Açaí, Loja de roupa, Presentes. Cena `pedidos`: notebook = painel "Pedidos de hoje"
+  (#21…#24, exemplo inventado), celular = o CARDÁPIO que o cliente vê ("Lanchonete do Zé"; `celApp` no `montarCena`
+  troca o app inteiro do celular). Loop: açaí vai pra sacola → Pagar → "Pago ✓" → o #23 cai no painel "pago ✓" →
+  "saiu pra entrega 🛵". Texto honesto: pago só quando o Mercado Pago avisa; "saiu pra entrega" quem toca é a loja e o
+  Biel avisa o cliente. **ATENÇÃO:** loja/cardápio com pagamento no site e a tela de pedidos AINDA NÃO EXISTEM no
+  sistema; vender só sabendo que precisa construir (escolhido entre 4º universo, pacote e dúvida). Flutuantes
+  `float-sacola.webp` (camada 1, esquerda) e `float-moto.webp` (camada 2, direita), Gemini, recortados em 14/12.
 - **Telas da vitrine = telas do painel** (12/12): topo com logo + "Biel" à esquerda e o nome
   da tela à direita (Agenda da semana / Contatos / Contratos); descrições falam "no seu painel".
 - **Sem preço no site** (12/12): nem do pacote Site ("pagamento único · sob consulta").

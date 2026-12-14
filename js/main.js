@@ -262,14 +262,17 @@
     clientes: '<circle cx="9" cy="8.5" r="3.3"/><path d="M3 20c.5-3.4 3-5.3 6-5.3s5.5 1.9 6 5.3"/><path d="M15.5 5.2a3.3 3.3 0 0 1 0 6.6M17.5 14.8c1.9.6 3.1 2.4 3.4 5.2"/>',
     contratos: '<path d="M6.5 3h8.5l4 4v14h-12.5z"/><path d="M14.5 3v4.5H19M9.5 12.5h6.5M9.5 16.5h4.5"/>',
     servicos: '<path d="M3.5 11.5V4h7.5l9.5 9.5-7.5 7.5z"/><circle cx="7.8" cy="8.3" r="1.3"/>',
+    pedidos: '<path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/>',
+    cardapio: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/>',
   };
   const ico = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
   const menuLado = (itens, ativo) => `<nav class="side" aria-hidden="true">${itens.map((k) => `<i class="${k === ativo ? "on" : ""}">${ico(k)}</i>`).join("")}</nav>`;
   const menuBaixo = (itens, ativo) => `<div class="mc-bar">${itens.map((k) => `<i class="${k === ativo ? "on" : ""}">${ico(k)}</i>`).join("")}</div>`;
   // notebook e celular de verdade (fotos): o painel entra na tela de cada um (o aviso do WhatsApp na frente saiu: tampava o notebook)
-  const montarCena = ({ menu, ativo, titulo, corpo, celTitulo, celCorpo }) => `<div class="cena-wrap">
+  // celApp (opcional): troca o app inteiro do celular (ex.: o cardápio que o CLIENTE vê, no universo "vende pelo site")
+  const montarCena = ({ menu, ativo, titulo, corpo, celTitulo, celCorpo, celApp }) => `<div class="cena-wrap">
       <div class="aparelho ap-note vt-note" data-aparelho="notebook" data-base-cel="440,267"><div class="ap-tela"><div class="ap-conteudo tela"><div class="tela-bar">${barraPainel(titulo)}</div><div class="tela-corpo">${menuLado(menu, ativo)}<div class="tela-conteudo">${corpo}</div></div></div></div><img class="ap-img" src="assets/ia/notebook.webp" alt="" width="1200" height="712"></div>
-      <div class="aparelho ap-cel vt-cel" data-aparelho="celular" data-base-cel="150,315"><div class="ap-tela"><div class="ap-conteudo vt-app"><div class="mc-top">${logoSA(11)}Biel</div><b class="mc-tit">${celTitulo}</b><div class="mc-lista">${celCorpo}</div>${menuBaixo(menu, ativo)}</div></div><img class="ap-img" src="assets/ia/celular.webp" alt="" width="700" height="1387"></div>
+      <div class="aparelho ap-cel vt-cel" data-aparelho="celular" data-base-cel="150,315"><div class="ap-tela"><div class="ap-conteudo vt-app">${celApp || `<div class="mc-top">${logoSA(11)}Biel</div><b class="mc-tit">${celTitulo}</b><div class="mc-lista">${celCorpo}</div>${menuBaixo(menu, ativo)}`}</div></div><img class="ap-img" src="assets/ia/celular.webp" alt="" width="700" height="1387"></div>
     </div>`;
   const encaixar = () => window.encaixarAparelhos && window.encaixarAparelhos(cenaEl);
   const mcL = (n, s, dir = "", cls = "") => `<div class="mc-l ${cls}"><span>${n}<small>${s}</small></span>${dir}</div>`;
@@ -313,6 +316,19 @@
         celCorpo: mcL("Ana", "vence dia 05", '<span class="chip cheio">pago ✓</span>') + mcL("Bruno", "vence dia 10", '<span class="chip mn-alvo">vence em 3 dias</span>') + mcL("Carla", "vence dia 15", '<span class="chip">em dia</span>') + mcL("Diego", "vence dia 20", '<span class="chip">em dia</span>'),
       });
     },
+    // vende pelo site: no celular o CARDÁPIO que o cliente vê (exemplo inventado); no notebook o painel de pedidos.
+    // "pago ✓" só quando o Mercado Pago avisa (texto honesto); "saiu pra entrega" quem toca é a loja, o Biel avisa o cliente.
+    pedidos() {
+      const l = (n, s, chip, cls = "", lcls = "") => `<div class="mn-l ${lcls}"><span>${n}<br><small>${s}</small></span><span></span><span class="chip ${cls}">${chip}</span></div>`;
+      const item = (n, p, cls = "") => mcL(n, p, '<b class="pd-mais">+</b>', cls);
+      return montarCena({
+        menu: ["hoje", "pedidos", "cardapio", "clientes"], ativo: "pedidos", titulo: "Pedidos de hoje",
+        corpo: `<div class="mn">${l("#21 · Ana", "2 X-bacon + refri · R$ 58", "entregue ✓", "cheio")}${l("#22 · Bruno", "X-salada · R$ 22", "na cozinha")}${l("#23 · Carla", "Açaí 500 ml · R$ 28 · Pix", "pago ✓", "cheio pd-alvo", "pd-nova")}${l("#24 · Diego", "X-bacon · R$ 26 · cartão", "pago ✓", "cheio")}</div>`,
+        celApp: `<div class="mc-top"><span class="pd-logo">Z</span>Lanchonete do Zé</div><b class="mc-tit">Cardápio</b>
+          <div class="mc-lista">${item("X-bacon", "R$ 26")}${item("Açaí 500 ml", "R$ 28", "pd-item")}${item("X-salada", "R$ 22")}${item("Refri lata", "R$ 6")}</div>
+          <div class="pd-sacola"><span>Sacola<small>1 item · R$ 28</small></span><b class="pd-pagar">Pagar</b></div>`,
+      });
+    },
   };
 
   // animação em loop de cada cena (o "uau" pequeno: algo acontece sozinho, no notebook e no celular juntos)
@@ -337,6 +353,21 @@
         .to(card, { scale: 1.06, duration: 0.2, yoyo: true, repeat: 1 }, 1.8)
         .to(card, { opacity: 0, duration: 0.4 }, 5.6)
         .set(card, { x: 0 }).to(card, { opacity: 1, duration: 0.3 });
+    } else if (tipo === "pedidos") {
+      // o cliente põe o açaí na sacola e paga → o pedido #23 cai pago no painel → a loja despacha e o Biel avisa
+      const item = $(".pd-item", cenaEl), mais = $(".pd-item .pd-mais", cenaEl), sacola = $(".pd-sacola", cenaEl),
+        pagar = $(".pd-pagar", cenaEl), nova = $(".pd-nova", cenaEl), chip = $(".pd-alvo", cenaEl);
+      tl.call(() => { item.classList.remove("on"); pagar.textContent = "Pagar"; chip.textContent = "pago ✓"; })
+        .set(sacola, { yPercent: 130, opacity: 0 }).set(nova, { opacity: 0, y: -8 })
+        .to(mais, { scale: 1.35, duration: 0.18, yoyo: true, repeat: 1 }, 0.8)
+        .call(() => item.classList.add("on"), null, 0.9)
+        .to(sacola, { yPercent: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 1)
+        .to(pagar, { scale: 1.12, duration: 0.18, yoyo: true, repeat: 1 }, 1.9)
+        .call(() => { pagar.textContent = "Pago ✓"; }, null, 2.2)
+        .to(nova, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 2.5)
+        .call(() => { chip.textContent = "saiu pra entrega 🛵"; }, null, 4.4)
+        .fromTo(chip, { scale: 0.8 }, { scale: 1, duration: 0.4, ease: "back.out(2)" }, 4.4)
+        .to({}, { duration: 0.1 }, 6.5);
     } else {
       const chips = $$(".mn-alvo", cenaEl);
       tl.call(() => chips.forEach((c) => { c.textContent = "vence em 3 dias"; c.classList.remove("cheio"); }))

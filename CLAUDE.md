@@ -161,7 +161,7 @@ e `../MODELO-SISTEMAS.md` (o que é o sistema, preços de referência).
   categorias, cards com FOTO do produto, sacola flutuante "Ver sacola · Pagar com Pix"). Fotos `assets/ia/loja-{xbacon,
   acai,refri}.webp` (recorte, fundo verde); sem a foto aparece o emoji no quadrinho. X-bacon e açaí feitos (Gemini, 14/12; o fundo veio verde escuro
   e não #00FF00: pão de baixo ficou esverdeado e foi corrigido no recorte; no açaí o copo transparente mostrava o
-  verde, ficaram manchas cinza que não aparecem no tamanho do card). **Pendente: `loja-refri`.** No notebook o #23 nunca some (o
+  verde, ficaram manchas cinza que não aparecem no tamanho do card). Refri feito (14/12, verde certo, recorte limpo). No notebook o #23 nunca some (o
   buraco ficava feio): "aguardando Pix" → "pago ✓" → "saiu pra entrega 🛵". Flutuantes
   `float-sacola.webp` (camada 1, esquerda) e `float-moto.webp` (camada 2, direita), Gemini, recortados em 14/12.
 - **Telas da vitrine = telas do painel** (12/12): topo com logo + "Biel" à esquerda e o nome

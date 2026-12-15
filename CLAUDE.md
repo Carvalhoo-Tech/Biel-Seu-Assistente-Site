@@ -142,6 +142,19 @@ e `../MODELO-SISTEMAS.md` (o que é o sistema, preços de referência).
   varredura sem tela vazia, celular 4x lento a 59,8 fps (pior quadro 33 ms), 514 KB, zero 404.
   A auditoria do menu não mede `.demo-lado` (display: contents): medir a demo com o fim de `.demo-acoes`. A auditoria-contraste acusa
   botões em pílula por engano (mede o fundo em volta do botão); na conta real passam.
+- **"Pede orçamento" virou "Marca visita" (14/12, Gabriel: "não tem como pedir orçamento sem o dono ver"):** aba da demo e
+  rótulo da vitrine. A ideia do molde: o Biel CAPTA o contato na hora (a pessoa não procura outro) e marca a visita/reunião;
+  diferente de "Marca horário" (serviço com duração fixa, o Biel marca sozinho na agenda). **Academia tirada** ("já tem
+  sistema pronto, não vai migrar os clientes"); nichos do mensal na vitrine: kitnet, van escolar, escolinhas, cursinhos.
+  Com a lista "+ ver todos" aberta, o botão flutuante do WhatsApp some (tampava o "Me chama").
+- **Demo "Marca visita" revisada (14/12, prints do Gabriel: "você marcou horário sem a pessoa ver", "vai listar 1000
+  carros?", "e se eu quero ver hoje?"):** o Biel OFERECE 3 horários e a pessoa escolhe (`horariosFunil` no `demo.js`);
+  "hoje" só aparece se ainda der tempo pelo RELÓGIO DE VERDADE (o relógio do celular da demo mostra a hora real; o
+  22:14 fica só na abertura e no 22:14). Oficina pergunta "carro, moto ou caminhão?" (nunca lista de modelos);
+  assistência pergunta "iPhone ou Android?" e é balcão ("Hoje, até as 18h", avaliação na hora, sem compromisso),
+  lembrete às 17h se for hoje. Advocacia com prazo: "separei os primeiros horários". Lembrete: véspera (amanhã) ou
+  1 h antes (hoje). Campos em `NICHOS`: `oferta`, `slots`, `fecha`, `naHora`, `noCartao`, `fim`/`lembrete` com
+  {quando}/{Quando}, `lembreteHoje`. Tatuagem: saudação "O que você quer fazer?" (antes "o que quer tatuar?").
 - **Quem pede orçamento: o Biel MARCA, não passa preço (14/12, decisão do Gabriel):** "não tem como passar um valor
   sem ver antes; é marcar uma reunião e nessa conversa falar de preço". Slide 2 da vitrine: "Precisa ver antes de
   passar o preço?", palavra gigante VISITA; o quadro do painel tem as colunas **Novo · Marcado · Proposta · Fechou**

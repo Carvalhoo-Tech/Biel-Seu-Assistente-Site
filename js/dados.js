@@ -38,7 +38,7 @@ const MOLDES = [
   },
   {
     id: "orcamento",
-    rotulo: "PEDE ORÇAMENTO",
+    rotulo: "MARCA VISITA",
     pergunta: "Precisa ver antes de passar o preço?",
     palavra: "VISITA",
     desc: "O Biel entende o que a pessoa precisa e marca a visita ou a reunião com você. Lá você vê e combina o preço. No painel, cada pessoa vira um cartão: chegou, marcou, recebeu a proposta, fechou.",
@@ -60,7 +60,7 @@ const MOLDES = [
     pergunta: "Você recebe todo mês?",
     palavra: "MENSAL",
     desc: "Cada contrato no seu painel, com o vencimento. Quem pagou fica marcado, você mesmo ou o Pix gerado pelo sistema, e o lembrete só vai pra quem ainda não pagou.",
-    nichos: ["Aluguel de kitnet", "Mensalidades", "Escolinhas", "Academias"],
+    nichos: ["Aluguel de kitnet", "Van escolar", "Escolinhas", "Cursinhos"],
     cena: "mensal",
     flutuantes: [
       { src: "assets/ia/float-moedas.webp", camada: 1, x: 78, y: -50, w: 15, r: 8 },
@@ -96,16 +96,16 @@ const MOLDES = [
 
 // "Como funciona": a história de um cliente, do site ao lembrete (exemplo: veterinário).
 // Demo "Teste o Biel": um assistente de exemplo por nicho (negócios e nomes INVENTADOS, só pra demonstrar).
-// molde: agenda (marca horário) · funil (pede orçamento: o Biel marca a visita/reunião, o preço é combinado lá) · contratos (cobra todo mês)
+// molde: agenda (marca horário) · funil (marca visita, antes "pede orçamento": o Biel marca a visita/reunião, o preço é combinado lá) · contratos (cobra todo mês)
 // art: artigo antes do nome do negócio ("cliente DA Clínica Patas")
 // todos: a lista completa de negócios de cada molde ("+ ver todos" na demo). Os que têm demo abrem a conversa.
 const MOLDES_DEMO = [
   { id: "agenda", nome: "Marca horário", emoji: "📅",
     todos: ["Unhas", "Sobrancelha e cílios", "Cabeleireiro", "Barbearia", "Depilação", "Estética", "Tatuagem", "Banho e tosa", "Veterinário", "Massoterapia", "Personal trainer", "Aulas particulares", "Lava-rápido", "Fotógrafo", "Dentista", "Psicólogo", "Nutricionista", "Fisioterapia"] },
-  { id: "funil", nome: "Pede orçamento", emoji: "💬",
+  { id: "funil", nome: "Marca visita", emoji: "💬",
     todos: ["Advocacia", "Oficina", "Assistência técnica", "Marcenaria e planejados", "Reformas", "Eletricista", "Ar-condicionado", "Energia solar", "Buffet e festas", "Decoração", "Gráfica", "Corretor de imóveis", "Corretor de seguros", "Despachante", "Contabilidade"] },
   { id: "contratos", nome: "Cobra todo mês", emoji: "🔁",
-    todos: ["Kitnet", "Aluguel direto (casa)", "Van escolar", "Escolinha de futebol", "Natação", "Pilates", "Academia pequena", "Escola de idiomas", "Cursinho", "Contador (honorário)"] },
+    todos: ["Kitnet", "Aluguel direto (casa)", "Van escolar", "Escolinha de futebol", "Natação", "Pilates", "Escola de idiomas", "Cursinho", "Contador (honorário)"] },
 ];
 const NICHOS = [
   {
@@ -128,7 +128,7 @@ const NICHOS = [
   },
   {
     id: "tatuagem", nome: "Tatuagem", molde: "agenda", art: "do", negocio: "Estúdio Traço Fino", emoji: "🖋️", cliente: "Lucas",
-    saudacao: "Oi! Sou o Biel 🤖, assistente virtual do Estúdio Traço Fino 🖋️ O que você quer tatuar?",
+    saudacao: "Oi! Sou o Biel 🤖, assistente virtual do Estúdio Traço Fino 🖋️ O que você quer fazer?",
     servicos: [{ nome: "Tattoo pequena", sinal: "R$ 50" }, { nome: "Tattoo média", sinal: "R$ 100" }, { nome: "Retoque" }],
     ocupados: ["Rafa · fechamento de braço", "Bia · fineline", "Caio · retoque", "Duda · lettering", "Leo · old school", "Mila · fineline"],
   },
@@ -137,29 +137,39 @@ const NICHOS = [
     saudacao: "Olá! Sou o Biel 🤖, assistente virtual do escritório da Dra. Paula. Sobre qual assunto você precisa de ajuda?",
     assuntos: ["Trabalhista", "Família", "Previdência", "Consumidor"],
     pergunta2: "Entendi. Tem algum prazo ou audiência marcada?", respostas2: ["Sim, tem prazo", "Não é urgente"],
-    fim: "Anotei tudo. Marquei uma conversa com a Dra. Paula na quinta às 14h (pode ser por vídeo). Lá ela entende o caso e fala de valores.",
-    encontro: "Reunião", quando: "qui 14h",
-    lembrete: "Oi, João! Amanhã às 14h é a sua conversa com a Dra. Paula. Confirma? 🙂",
+    // a pessoa ESCOLHE o horário (antes o Biel marcava sozinho); "hoje" só aparece se ainda der tempo (relógio de verdade)
+    oferta: ["Como tem prazo, separei os primeiros horários livres da Dra. Paula (pode ser por vídeo). Qual fica melhor?", "Certo! Qual horário fica melhor pra conversar com a Dra. Paula? Pode ser por vídeo."],
+    slots: [10, 14, 16], fecha: 18,
+    fim: "Marcado ✓ Sua conversa com a Dra. Paula é {quando}. Lá ela entende o caso e fala de valores.",
+    encontro: "Reunião",
+    lembrete: "Oi, João! {Quando} é a sua conversa com a Dra. Paula. Confirma? 🙂",
     colunas: { Novo: ["Carla · família"], Marcado: ["Rui · consumidor", "Bia · trabalhista"], Proposta: ["Ana · previdência"] },
   },
   {
     id: "oficina", nome: "Oficina", molde: "funil", art: "da", negocio: "Oficina do Zé", emoji: "🔧", cliente: "Marcos",
-    saudacao: "Oi! Sou o Biel 🤖, assistente virtual da Oficina do Zé 🔧 O que o carro está apresentando?",
+    saudacao: "Oi! Sou o Biel 🤖, assistente virtual da Oficina do Zé 🔧 O que o seu veículo está apresentando?",
     assuntos: ["Barulho", "Freio", "Revisão", "Ar-condicionado"],
-    pergunta2: "Qual é o carro?", respostas2: ["Gol 2015", "Onix 2020", "HB20 2018"],
-    fim: "Anotado! Pra passar o valor, o Zé precisa ver o carro. Deixei marcado: quinta às 9h aqui na oficina 🔧",
-    encontro: "Visita", quando: "qui 9h",
-    lembrete: "Oi, Marcos! Amanhã às 9h o Zé te espera pra ver o carro. Confirma? 🔧",
+    // tipo de veículo, não modelo (lista de modelos seria infinita; o modelo o Zé vê na hora)
+    pergunta2: "É carro, moto ou caminhão?", respostas2: ["Carro", "Moto", "Caminhão"], noCartao: "min",
+    oferta: "Pra passar o valor, o Zé precisa ver. Quando você consegue trazer?",
+    slots: [8, 10, 14, 16], fecha: 18,
+    fim: "Marcado ✓ {Quando} o Zé te espera aqui na oficina 🔧",
+    encontro: "Visita",
+    lembrete: "Oi, Marcos! {Quando} o Zé te espera pra ver o veículo. Confirma? 🔧",
     colunas: { Novo: ["Rita · revisão"], Marcado: ["Léo · freio", "Sônia · barulho"], Proposta: ["Caio · embreagem"] },
   },
   {
     id: "assistencia", nome: "Assistência técnica", molde: "funil", art: "da", negocio: "Conserta Cel", emoji: "📱", cliente: "Renata",
     saudacao: "Oi! Sou o Biel 🤖, assistente virtual da Conserta Cel 📱 O que aconteceu com o aparelho?",
     assuntos: ["Tela quebrada", "Bateria", "Não liga", "Caiu na água"],
-    pergunta2: "Qual é o modelo?", respostas2: ["iPhone 11", "Galaxy A54", "Moto G84"],
-    fim: "Anotado! O técnico precisa ver o aparelho pra passar o valor. Marquei a avaliação amanhã às 10h, sem compromisso 📱",
-    encontro: "Avaliação", quando: "amanhã 10h",
-    lembrete: "Oi, Renata! Amanhã às 10h é a avaliação do seu aparelho. Confirma? 📱",
+    pergunta2: "É iPhone ou Android?", respostas2: ["iPhone", "Samsung", "Motorola", "Outro"], noCartao: true,
+    // balcão: dá pra levar HOJE sem hora marcada (se a loja ainda estiver aberta), o técnico avalia na hora
+    oferta: "O valor depende do modelo e do defeito: o técnico avalia na hora, sem compromisso, e já te passa o preço. Quando você consegue trazer?",
+    naHora: true, slots: [10, 14, 16], fecha: 18,
+    fim: "Combinado ✓ Te espero {quando}. A avaliação leva uns 15 minutos 📱",
+    encontro: "Avaliação",
+    lembrete: "Oi, Renata! {Quando} é a avaliação do seu aparelho. Confirma? 📱",
+    lembreteHoje: "Oi, Renata! A loja fecha às 18h: ainda dá tempo de trazer o aparelho pra avaliação 📱",
     colunas: { Novo: ["Júlio · bateria"], Marcado: ["Tais · não liga", "Beto · tela"], Proposta: ["Nina · conector"] },
   },
   {

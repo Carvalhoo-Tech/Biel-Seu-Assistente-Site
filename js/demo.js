@@ -403,6 +403,15 @@
     esconderExtra();
   }
 
+  // horários de visita/reunião pelo relógio DE VERDADE: "hoje" só se ainda der tempo (1 h antes do slot / antes de fechar)
+  function horariosFunil(n) {
+    const agora = new Date(), h = agora.getHours() + agora.getMinutes() / 60, ops = [];
+    if (n.naHora && h < n.fecha - 1) ops.push({ rot: `Hoje, até as ${n.fecha}h`, frase: `hoje, até as ${n.fecha}h`, tag: `hoje até ${n.fecha}h`, hoje: true });
+    else n.slots.filter((s) => s >= h + 1 && s < n.fecha).slice(0, 2).forEach((s) => ops.push({ rot: `Hoje ${s}h`, frase: `hoje às ${s}h`, tag: `hoje ${s}h`, hoje: true }));
+    n.slots.forEach((s) => ops.length < 3 && ops.push({ rot: `Amanhã ${s}h`, frase: `amanhã às ${s}h`, tag: `amanhã ${s}h` }));
+    return ops;
+  }
+  const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   async function fluxoFunil(tk) {
     const n = nicho, vivo = () => tk === token;
     if (!(await robôDiz(n.saudacao, tk, 600))) return;
@@ -410,31 +419,39 @@
     const a = n.assuntos[await escolher(n.assuntos, tk)];
     if (!vivo()) return;
     if (!(await robôDiz(n.pergunta2, tk))) return;
-    await escolher(n.respostas2, tk);
-    const fim = await robôDiz(n.fim, tk);
-    if (!fim) return;
-    // o Biel não passa preço: marca a visita/reunião (o valor é combinado lá, pedido do Gabriel em 14/12)
-    const tag = `${n.encontro.toLowerCase()} ${n.quando}`;
-    estado.card = { col: "Marcado", txt: `${n.cliente} · ${a.toLowerCase()}`, tag };
-    desenharPainel();
-    await voar(fim, `${n.cliente} · ${a.toLowerCase()}`);
+    const r2 = await escolher(n.respostas2, tk);
     if (!vivo()) return;
-    toast(`${n.encontro} marcada: ${n.cliente} · ${n.quando}`);
+    // o Biel não passa preço e não marca sozinho: oferece os horários e a PESSOA escolhe (pedido do Gabriel, 14/12)
+    const ops = horariosFunil(n);
+    if (!(await robôDiz(Array.isArray(n.oferta) ? n.oferta[r2] || n.oferta[0] : n.oferta, tk))) return;
+    falarDica(`Escolha quando ${setaChat()}`);
+    const o = ops[await escolher(ops.map((x) => x.rot), tk)];
+    if (!vivo()) return;
+    const fim = await robôDiz(n.fim.replace("{quando}", o.frase).replace("{Quando}", maiuscula(o.frase)), tk);
+    if (!fim) return;
+    const txt = `${n.cliente} · ${a.toLowerCase()}${n.noCartao ? ` · ${n.noCartao === "min" ? n.respostas2[r2].toLowerCase() : n.respostas2[r2]}` : ""}`;
+    estado.card = { col: "Marcado", txt, tag: `${n.encontro.toLowerCase()} ${o.tag}` };
+    desenharPainel();
+    await voar(fim, txt);
+    if (!vivo()) return;
+    toast(`${n.encontro} marcada: ${n.cliente} · ${o.tag}`);
     falarDica(noPainel(`${n.encontro} marcada no painel, com o assunto anotado ✓`));
-    estado.lembrete = () => lembreteFunil(tk);
-    mostrarExtra("Ver o lembrete da véspera");
+    estado.lembrete = () => lembreteFunil(tk, o);
+    mostrarExtra(o.hoje ? "Ver o lembrete" : "Ver o lembrete da véspera");
     setTimeout(() => vivo() && pose(robo, "oi"), 2600);
   }
-  async function lembreteFunil(tk) {
+  async function lembreteFunil(tk, o) {
     mostrarDono(false);
     chat.innerHTML = "";
-    divisor("Na véspera");
+    // sem hora marcada (balcão): o lembrete sai 1 h antes de fechar; com hora: 1 h antes (hoje) ou na véspera
+    divisor(o.hoje ? (nicho.naHora ? `Hoje · ${nicho.fecha - 1}:00` : "1 hora antes") : "Na véspera");
     estado.card.tag = "lembrete enviado";
-    if (!(await robôDiz(nicho.lembrete, tk, 500))) return;
+    const txtLem = o.hoje && nicho.lembreteHoje ? nicho.lembreteHoje : nicho.lembrete.replace("{Quando}", maiuscula(o.frase));
+    if (!(await robôDiz(txtLem, tk, 500))) return;
     desenharPainel();
     if (celular()) mostrarDono(true);
     toast("Lembrete enviado sozinho");
-    falarDica("Na véspera o Biel lembra. Ninguém esquece a visita.");
+    falarDica(o.hoje ? "Antes da hora o Biel lembra. Ninguém esquece." : "Na véspera o Biel lembra. Ninguém esquece a visita.");
     pose(robo, "comemora");
     esconderExtra();
   }
@@ -480,6 +497,7 @@
     esconderExtra();
     pose(robo, "oi");
     $(".app-nome", sec).textContent = n.negocio;
+    const ag = new Date(); $(".demo-cel .app-hora").textContent = `${String(ag.getHours()).padStart(2, "0")}:${String(ag.getMinutes()).padStart(2, "0")}`;
     $(".demo-cel .app-av").textContent = n.emoji;
     $(".demo-wa").href = wa(`Oi, Gabriel! Testei o Biel de ${n.nome.toLowerCase()} no site e quero ele no meu negócio.`);
     mostrarMolde(n.molde, n.id);

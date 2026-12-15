@@ -85,7 +85,26 @@
   if (!sec || typeof NICHOS === "undefined") return;
   const chat = $(".demo-chat"), painelNote = $(".ap-note .painel"), painelDono = $(".painel-dono"), palcoDemo = $(".demo-palco");
   const robo = $(".demo-robo"), dica = $(".demo-dica"), extra = $(".demo-extra");
-  const DIAS = ["Quarta", "Quinta", "Sexta"], HORAS = ["09:00", "10:00", "11:00", "14:00", "15:00", "16:00"];
+  const HORAS = ["09:00", "10:00", "11:00", "14:00", "15:00", "16:00"];
+  // dias de verdade (14/12, pedido do Gabriel: nada de "quarta" fixa): hoje (se ainda tem horário daqui a 1 h),
+  // amanhã e o próximo dia útil; domingo não abre. Cada dia sabe se escrever: "hoje", "amanhã", "na quinta", "no sábado".
+  const SEMANA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+  let DIAS = [];
+  const horaNum = (h) => parseInt(h, 10);
+  function montarDias() {
+    const ag = new Date(), agora = ag.getHours() + ag.getMinutes() / 60, lista = [];
+    for (let k = 0; lista.length < 3 && k < 7; k++) {
+      const dt = new Date(ag); dt.setDate(ag.getDate() + k);
+      const sem = dt.getDay();
+      if (sem === 0) continue;
+      if (k === 0 && !HORAS.some((h) => horaNum(h) >= agora + 1)) continue;
+      const nome = SEMANA[sem], hoje = k === 0, amanha = k === 1;
+      lista.push({ rot: hoje ? "Hoje" : amanha ? "Amanhã" : nome, hoje, em: hoje ? "hoje" : amanha ? "amanhã" : `${sem === 6 ? "no" : "na"} ${nome.toLowerCase()}`, minimo: hoje ? agora + 1 : 0 });
+    }
+    DIAS = lista;
+  }
+  montarDias();
+  const maiusc = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   let nicho = NICHOS[0], token = 0, estado = {};
 
   const logoSA = '<img class="logo-biel" src="assets/ia/robo-logo.webp?v=2" alt="" width="128" height="128">'; // cabeça do Biel (logo do Biel)
@@ -107,9 +126,10 @@
     const m = nicho.molde;
     if (m === "agenda") {
       const d = estado.dia ?? 1;
-      const abas = DIAS.map((n, k) => `<span class="pn-aba${k === d ? " on" : ""}">${n}</span>`).join("");
+      const abas = DIAS.map((n, k) => `<span class="pn-aba${k === d ? " on" : ""}">${n.rot}</span>`).join("");
       const linhas = HORAS.map((h, k) => {
         const quem = ocupado(d, k);
+        if (DIAS[d].hoje && horaNum(h) < DIAS[d].minimo && !quem) return `<div class="pn-l livre passou" data-alvo="${h}"><span>${h}</span><span>já passou</span><em></em></div>`;
         const novo = estado.marcado && estado.marcado.dia === d && estado.marcado.hora === h;
         if (novo) return `<div class="pn-l nova${estado.marcado.reserva ? " reserva" : ""}" data-alvo="${h}"><span>${h}</span><span>${estado.marcado.txt}<small>${estado.marcado.reserva ? "reservado pelo Biel" : "marcado pelo Biel"}</small></span><em class="tag${estado.marcado.reserva ? " ok" : ""}">${estado.marcado.tag || "novo"}</em></div>`;
         return quem
@@ -136,7 +156,7 @@
   }
   function desenharPainel() {
     const [ic, nome] = TELA[nicho.molde];
-    const titulo = nicho.molde === "agenda" ? `${nome} · ${DIAS[estado.dia ?? 1].toLowerCase()}` : nome;
+    const titulo = nicho.molde === "agenda" ? `${nome} · ${DIAS[estado.dia ?? 1].rot.toLowerCase()}` : nome;
     const menu = ["hoje", ic, "clientes", "servicos"].filter((k, i, a) => a.indexOf(k) === i);
     const corpo = conteudoPainel();
     painelNote.innerHTML = `<div class="pn-bar"><span class="pn-marca">${logoSA}Biel</span><span class="pn-neg">${nicho.negocio}</span><small>${titulo}</small></div>
@@ -324,17 +344,41 @@
     falarDica(`Toque numa resposta no celular ${setaChat()}`);
     const s = n.servicos[await escolher(n.servicos.map((x) => x.nome), tk)];
     if (!vivo()) return;
+    // veterinário: o Biel já conhece os pets desse número e pergunta pra qual deles é
+    let quem = n.cliente, art = "o";
+    if (n.pets) {
+      if (!(await robôDiz(`${s.nome}, ótimo! É pra qual dos seus pets?`, tk))) return;
+      const p = await escolher(n.pets, tk);
+      quem = n.pets[p].replace(/\s.*$/, ""); art = n.petsArt[p];
+      if (!vivo()) return;
+    }
+    estado.quem = quem; estado.art = art;
+    const pro = art === "a" ? "Pra" : "Pro", doPet = art === "a" ? "da" : "do";
     falarDica("Isso! Olha o painel mudando junto.");
-    if (!(await robôDiz(`${s.nome}, ótimo! Pra qual dia?`, tk))) return;
-    const d = await escolher(DIAS, tk);
-    estado.dia = d;
-    desenharPainel();
-    const livres = HORAS.filter((h, k) => !ocupado(d, k));
-    if (!(await robôDiz(`Na ${DIAS[d].toLowerCase()} tenho estes horários livres:`, tk))) return;
-    const h = livres[await escolher(livres, tk)];
-    const txt = `${n.cliente} · ${s.nome.toLowerCase()}`;
+    montarDias();
+    let d, h, pergunta = n.pets ? `${pro} ${quem}, qual dia?` : `${s.nome}, ótimo! Pra qual dia?`;
+    // escolhe dia e horário; se no fim quiser trocar, volta pra cá
+    for (;;) {
+      if (!(await robôDiz(pergunta, tk))) return;
+      d = await escolher(DIAS.map((x) => x.rot), tk);
+      if (!vivo()) return;
+      estado.dia = d;
+      desenharPainel();
+      const livres = HORAS.filter((x, k) => !ocupado(d, k) && (!DIAS[d].hoje || horaNum(x) >= DIAS[d].minimo)).slice(0, 4);
+      if (!(await robôDiz(`${maiusc(DIAS[d].em)} tenho estes horários livres:`, tk))) return;
+      h = livres[await escolher(livres, tk)];
+      if (!vivo()) return;
+      if (s.sinal) break;
+      if (!(await robôDiz(`Confirmo: <b>${s.nome}</b>${n.pets ? ` ${doPet} ${quem}` : ""}, ${DIAS[d].em} às ${h}?`, tk))) return;
+      if ((await escolher(["Confirmar ✓", "Trocar horário"], tk)) === 0) break;
+      if (!vivo()) return;
+      pergunta = "Sem problema! Qual dia fica melhor?";
+    }
+    const dia = DIAS[d], ag = new Date(), perto = dia.hoje && horaNum(h) < ag.getHours() + ag.getMinutes() / 60 + 2;
+    const lembra = perto ? "Te espero daqui a pouco!" : dia.hoje ? "Te lembro 1 hora antes." : "Te lembro na véspera.";
+    const txt = `${quem} · ${s.nome.toLowerCase()}`;
     if (s.sinal) {
-      const pedido = await robôDiz(`Pra garantir ${DIAS[d].toLowerCase()} às ${h}, tem sinal de <b>${s.sinal}</b> no Pix. Seguro o horário pra você por 15 minutos 👇<span class="pix"><code>00020126…br.gov.bcb.pix…6304A1F2</code></span>`, tk);
+      const pedido = await robôDiz(`Pra garantir ${dia.em} às ${h}, tem sinal de <b>${s.sinal}</b> no Pix. Seguro o horário pra você por 15 minutos 👇<span class="pix"><code>00020126…br.gov.bcb.pix…6304A1F2</code></span>`, tk);
       if (!pedido) return;
       // o horário vai pro painel como RESERVADO, ainda não confirmado
       estado.marcado = { dia: d, hora: h, txt, tag: "aguardando Pix · 15 min", reserva: true };
@@ -348,7 +392,7 @@
       await escolher([`Pagar ${s.sinal} no app do banco`], tk);
       if (!vivo()) return;
       if (celular()) mostrarDono(false);
-      const ok = await robôDiz(`Recebi o Pix de ${s.sinal} ✓<br>Confirmado: ${DIAS[d].toLowerCase()} às ${h}. Te lembro na véspera.`, tk, 1300);
+      const ok = await robôDiz(`Recebi o Pix de ${s.sinal} ✓<br>Confirmado: ${dia.em} às ${h}. ${lembra}`, tk, 1300);
       if (!ok) return;
       estado.marcado.tag = "sinal pago ✓";
       estado.marcado.reserva = false;
@@ -359,39 +403,38 @@
       toast(`Pix de ${s.sinal} recebido · horário confirmado ✓`);
       falarDica(noPainel("O Pix caiu e o horário confirmou sozinho ✓ Ninguém precisou atender."));
     } else {
-      if (!(await robôDiz(`Confirmo: <b>${s.nome}</b>, ${DIAS[d].toLowerCase()} às ${h}?`, tk))) return;
-      await escolher(["Confirmar ✓"], tk);
-      const fim = await robôDiz(`Pronto! ${DIAS[d]} às ${h} <b>✓</b><br>Te lembro na véspera.`, tk);
+      const fim = await robôDiz(`Pronto! ${maiusc(dia.em)} às ${h} <b>✓</b><br>${lembra}`, tk);
       if (!fim) return;
       estado.marcado = { dia: d, hora: h, txt, tag: "novo" };
       desenharPainel();
       await voar(fim, `${h} · ${txt}`);
       if (!vivo()) return;
-      toast(`Nova marcação pelo Biel · ${DIAS[d].toLowerCase()} ${h}`);
+      toast(`Nova marcação pelo Biel · ${dia.rot.toLowerCase()} ${h}`);
       falarDica(noPainel("Caiu na agenda do painel! ✓ Ninguém precisou atender."));
     }
     pose(robo, "comemora");
-    estado.lembrete = () => lembreteAgenda(tk, s, d, h);
-    mostrarExtra("Ver o lembrete da véspera");
+    // marcou pra daqui a pouco: não tem lembrete (seria agora mesmo)
+    if (!perto) { estado.lembrete = () => lembreteAgenda(tk, s, d, h); mostrarExtra(dia.hoje ? "Ver o lembrete" : "Ver o lembrete da véspera"); }
     setTimeout(() => vivo() && pose(robo, "oi"), 2600);
   }
   async function lembreteAgenda(tk, s, d, h) {
     mostrarDono(false);
     chat.innerHTML = "";
-    divisor("Na véspera · 18:00");
-    const c = nicho.cliente, neg = nicho.negocio;
-    const txt = nicho.id === "vet"
-      ? `Oi! Amanhã às ${h} tem ${s.nome.toLowerCase()} do ${c} na ${neg} 🐾 Confirma?`
-      : `Oi, ${c}! Amanhã às ${h} tem ${s.nome.toLowerCase()} no ${neg} ${nicho.emoji} Confirma?`;
+    const hoje = DIAS[d].hoje;
+    divisor(hoje ? `Hoje · ${String(horaNum(h) - 1).padStart(2, "0")}:00` : "Na véspera · 18:00");
+    const c = estado.quem || nicho.cliente, neg = nicho.negocio, quando = hoje ? "Daqui a 1 hora" : "Amanhã";
+    const txt = nicho.pets
+      ? `Oi! ${quando}, às ${h}, tem ${s.nome.toLowerCase()} ${estado.art === "a" ? "da" : "do"} ${c} na ${neg} 🐾 Confirma?`
+      : `Oi, ${c}! ${quando}, às ${h}, é o seu horário de ${s.nome.toLowerCase()} no ${neg} ${nicho.emoji} Confirma?`;
     if (!(await robôDiz(txt, tk, 500))) return;
     falarDica(`O lembrete sai sozinho. Responda ${setaChat()}`);
     const r = await escolher(["Confirmo ✓", "Preciso remarcar"], tk);
     if (r === 0) {
-      const b = await robôDiz("Perfeito, te espero amanhã! ✓", tk);
+      const b = await robôDiz(hoje ? "Perfeito, te espero! ✓" : "Perfeito, te espero amanhã! ✓", tk);
       if (!b) return;
       estado.marcado.tag = "confirmado ✓";
     } else {
-      const b = await robôDiz("Sem problema! Liberei o horário. Quer ver outro dia?", tk);
+      const b = await robôDiz(estado.marcado.tag === "sinal pago ✓" ? "Sem problema! Liberei o horário e o seu sinal continua valendo. Quer ver outro dia?" : "Sem problema! Liberei o horário. Quer ver outro dia?", tk);
       if (!b) return;
       estado.marcado.tag = "remarcar";
     }
@@ -406,9 +449,14 @@
   // horários de visita/reunião pelo relógio DE VERDADE: "hoje" só se ainda der tempo (1 h antes do slot / antes de fechar)
   function horariosFunil(n) {
     const agora = new Date(), h = agora.getHours() + agora.getMinutes() / 60, ops = [];
-    if (n.naHora && h < n.fecha - 1) ops.push({ rot: `Hoje, até as ${n.fecha}h`, frase: `hoje, até as ${n.fecha}h`, tag: `hoje até ${n.fecha}h`, hoje: true });
+    // próximo dia aberto (domingo fecha): "amanhã" ou o nome do dia ("na segunda")
+    const prox = new Date(agora); prox.setDate(agora.getDate() + 1);
+    let k = 1; if (prox.getDay() === 0) { prox.setDate(prox.getDate() + 1); k = 2; }
+    const nomeProx = SEMANA[prox.getDay()], rotProx = k === 1 ? "Amanhã" : nomeProx, emProx = k === 1 ? "amanhã" : `${prox.getDay() === 6 ? "no" : "na"} ${nomeProx.toLowerCase()}`;
+    if (agora.getDay() === 0) { /* domingo: só o próximo dia */ }
+    else if (n.naHora && h < n.fecha - 1) ops.push({ rot: `Hoje, até as ${n.fecha}h`, frase: `hoje, até as ${n.fecha}h`, tag: `hoje até ${n.fecha}h`, hoje: true });
     else n.slots.filter((s) => s >= h + 1 && s < n.fecha).slice(0, 2).forEach((s) => ops.push({ rot: `Hoje ${s}h`, frase: `hoje às ${s}h`, tag: `hoje ${s}h`, hoje: true }));
-    n.slots.forEach((s) => ops.length < 3 && ops.push({ rot: `Amanhã ${s}h`, frase: `amanhã às ${s}h`, tag: `amanhã ${s}h` }));
+    n.slots.forEach((s) => ops.length < 3 && ops.push({ rot: `${rotProx} ${s}h`, frase: `${emProx} às ${s}h`, lem: `amanhã às ${s}h`, tag: `${rotProx.toLowerCase()} ${s}h` }));
     return ops;
   }
   const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -446,7 +494,7 @@
     // sem hora marcada (balcão): o lembrete sai 1 h antes de fechar; com hora: 1 h antes (hoje) ou na véspera
     divisor(o.hoje ? (nicho.naHora ? `Hoje · ${nicho.fecha - 1}:00` : "1 hora antes") : "Na véspera");
     estado.card.tag = "lembrete enviado";
-    const txtLem = o.hoje && nicho.lembreteHoje ? nicho.lembreteHoje : nicho.lembrete.replace("{Quando}", maiuscula(o.frase));
+    const txtLem = o.hoje && nicho.lembreteHoje ? nicho.lembreteHoje : nicho.lembrete.replace("{Quando}", maiuscula(o.lem || o.frase));
     if (!(await robôDiz(txtLem, tk, 500))) return;
     desenharPainel();
     if (celular()) mostrarDono(true);

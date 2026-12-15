@@ -155,6 +155,14 @@ e `../MODELO-SISTEMAS.md` (o que é o sistema, preços de referência).
   lembrete às 17h se for hoje. Advocacia com prazo: "separei os primeiros horários". Lembrete: véspera (amanhã) ou
   1 h antes (hoje). Campos em `NICHOS`: `oferta`, `slots`, `fecha`, `naHora`, `noCartao`, `fim`/`lembrete` com
   {quando}/{Quando}, `lembreteHoje`. Tatuagem: saudação "O que você quer fazer?" (antes "o que quer tatuar?").
+- **Demo "Marca horário" revisada (14/12, "valida o marca horário também"):** dias DE VERDADE (`montarDias` no
+  `demo.js`): Hoje (se ainda tem horário daqui a 1 h) · Amanhã · próximo dia; domingo fecha (vale no "Marca visita"
+  também: sábado à noite oferece "Segunda"). Horário que já passou aparece apagado no painel ("já passou"). Confirmação
+  tem "Trocar horário" (volta pra escolha do dia). Marcou pra daqui a menos de 2 h: "Te espero daqui a pouco!", sem
+  lembrete; hoje: lembrete 1 h antes; outro dia: véspera 18h ("é o seu horário de…"). Lembrete da véspera sempre diz
+  "amanhã". Veterinário pergunta "pra qual dos seus pets?" (Thor 🐶 / Luna 🐱, o Biel já conhece os pets do número;
+  `pets`/`petsArt` pra "Pra Luna"/"da Luna"). Unhas: sinal só no alongamento (sinal nunca obrigatório). Remarcar com
+  sinal pago: "o seu sinal continua valendo".
 - **Quem pede orçamento: o Biel MARCA, não passa preço (14/12, decisão do Gabriel):** "não tem como passar um valor
   sem ver antes; é marcar uma reunião e nessa conversa falar de preço". Slide 2 da vitrine: "Precisa ver antes de
   passar o preço?", palavra gigante VISITA; o quadro do painel tem as colunas **Novo · Marcado · Proposta · Fechou**

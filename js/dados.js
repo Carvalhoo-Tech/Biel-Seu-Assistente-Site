@@ -111,7 +111,7 @@ const NICHOS = [
   {
     id: "unhas", nome: "Unhas", molde: "agenda", art: "do", negocio: "Studio da Ju", emoji: "💅", cliente: "Carla",
     saudacao: "Oi! Sou o Biel 🤖, assistente virtual do Studio da Ju 💅 O que você quer fazer?",
-    servicos: [{ nome: "Mão", sinal: "R$ 15" }, { nome: "Pé", sinal: "R$ 15" }, { nome: "Pé e mão", sinal: "R$ 20" }, { nome: "Alongamento", sinal: "R$ 30" }],
+    servicos: [{ nome: "Mão" }, { nome: "Pé" }, { nome: "Pé e mão" }, { nome: "Alongamento", sinal: "R$ 30" }], // sinal só no serviço longo
     ocupados: ["Bia · mão", "Lu · pé e mão", "Rê · alongamento", "Nanda · pé", "Duda · mão", "Mari · manutenção"],
   },
   {
@@ -121,7 +121,7 @@ const NICHOS = [
     ocupados: ["Gabi · design", "Tati · henna", "Jô · lamination", "Clara · design", "Vivi · henna", "Lia · design"],
   },
   {
-    id: "vet", nome: "Veterinário", molde: "agenda", art: "da", negocio: "Clínica Patas", emoji: "🐾", cliente: "Thor",
+    id: "vet", nome: "Veterinário", molde: "agenda", art: "da", negocio: "Clínica Patas", emoji: "🐾", cliente: "Thor", pets: ["Thor 🐶", "Luna 🐱"], petsArt: ["o", "a"], // o Biel já conhece os pets desse número
     saudacao: "Oi! Sou o Biel 🤖, assistente virtual da Clínica Patas 🐾 Como posso ajudar o seu pet?",
     servicos: [{ nome: "Consulta" }, { nome: "Vacina" }, { nome: "Banho e tosa" }],
     ocupados: ["Mel · vacina V10", "Nina · retorno", "Bob · banho e tosa", "Luna · consulta", "Fred · vacina", "Pipoca · retorno"],
